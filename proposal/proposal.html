@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>跨境零售电商平台建设方案</title>
+<meta name="author" content="项目组">
+<meta name="description" content="为厦门迪礼伞业、厦门迈科德信息科技有限公司建设面向中美零售市场的电商平台：顾客、商家、管理员三端，覆盖产品、销售、会员、广告、佣金、活动六大模块，支持信用卡、PayPal、Apple Pay、微信支付、支付宝。">
+<meta name="keywords" content="跨境电商, 多商家平台, 三端架构, 支付方案, 实施计划">
+<meta name="generator" content="Kami">
+<style>
+  @font-face { font-family: "Kami Serif SC"; src: url("fonts/NotoSerifSC-400.ttf") format("truetype"); font-weight: 400; }
+  @font-face { font-family: "Kami Serif SC"; src: url("fonts/NotoSerifSC-500.ttf") format("truetype"); font-weight: 500; }
+  @font-face { font-family: "Kami Serif SC"; src: url("fonts/NotoSerifSC-600.ttf") format("truetype"); font-weight: 600 700; }
+
+  @page {
+    size: A4;
+    margin: 20mm 22mm 22mm 22mm;
+    background: #f5f4ed;
+    @bottom-center {
+      content: counter(page) "  ·  跨境零售电商平台建设方案";
+      font-family: "Kami Serif SC", "Noto Serif SC", "SimSun", serif;
+      font-size: 8.5pt;
+      color: #6b6a64;
+    }
+  }
+  @page:first { @bottom-center { content: ""; } }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --parchment: #f5f4ed;
+    --ivory:     #faf9f5;
+    --near-black:#141413;
+    --dark-warm: #3d3d3a;
+    --olive:     #504e49;
+    --stone:     #6b6a64;
+    --brand:     #1B365D;
+    --border:    #e8e6dc;
+    --tag-bg:    #E4ECF5;
+    --serif: "Kami Serif SC", "Noto Serif SC", "Source Han Serif SC", "Songti SC", "SimSun", Georgia, serif;
+    --rhythm-module: 14pt;
+  }
+
+  html, body { background: var(--parchment); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media screen { body { max-width: 210mm; margin: 0 auto; padding: 20mm 22mm; } }
+
+  body {
+    color: var(--near-black);
+    font-family: var(--serif);
+    font-size: 10.5pt;
+    line-height: 1.6;
+    letter-spacing: 0.3pt;
+  }
+
+  /* COVER */
+  .cover {
+    height: 250mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 38mm 0 0 0;
+    break-after: page;
+  }
+  .cover-eyebrow { font-size: 10pt; color: var(--brand); letter-spacing: 1.5pt; font-weight: 500; margin-bottom: 18pt; }
+  .cover-title { font-size: 34pt; font-weight: 500; line-height: 1.2; margin-bottom: 16pt; }
+  .cover-sub { font-size: 13.5pt; color: var(--olive); line-height: 1.6; max-width: 88%; }
+  .cover-tags { margin-top: 26pt; }
+  .cover-meta { font-size: 10pt; color: var(--stone); line-height: 1.8; }
+  .cover-meta strong { color: var(--dark-warm); font-weight: 500; }
+
+  /* TOC */
+  .toc { break-after: page; }
+  .toc h2 { font-size: 22pt; font-weight: 500; margin-bottom: var(--rhythm-module); }
+  .toc-item { display: flex; align-items: baseline; padding: 7pt 0; border-bottom: 0.3pt dotted #d8d5c8; font-size: 11pt; }
+  .toc-item:last-of-type { border-bottom: none; }
+  .toc-num { color: var(--brand); font-weight: 500; min-width: 30pt; }
+  .toc-title { flex: 1; color: var(--near-black); text-decoration: none; padding-left: 6pt; }
+  .toc-page { color: var(--stone); font-variant-numeric: tabular-nums; }
+
+  /* HEADINGS */
+  h1 { font-size: 21pt; font-weight: 500; line-height: 1.2; margin: 0 0 10pt 0; break-after: avoid; }
+  h2 { font-size: 14.5pt; font-weight: 500; line-height: 1.3; margin: 20pt 0 7pt 0; break-after: avoid; }
+  h3 { font-size: 12pt; font-weight: 500; line-height: 1.3; margin: 14pt 0 5pt 0; color: var(--dark-warm); break-after: avoid; }
+  .chapter-num { font-size: 9.5pt; color: var(--brand); letter-spacing: 1pt; text-transform: uppercase; margin-bottom: 6pt; }
+
+  p { margin: 0 0 9pt 0; widows: 2; orphans: 2; }
+  .lead { font-size: 11.5pt; line-height: 1.65; color: var(--dark-warm); margin-bottom: var(--rhythm-module); }
+  .hl { color: var(--brand); font-weight: 500; }
+  strong { font-weight: 600; }
+  .muted { color: var(--stone); font-size: 9pt; }
+
+  ul, ol { margin: 4pt 0 10pt 0; padding-left: 18pt; }
+  li { margin-bottom: 3pt; }
+  ul li::marker { color: var(--brand); }
+  ol li::marker { color: var(--brand); font-weight: 500; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9.3pt; margin: 10pt 0 12pt 0; break-inside: avoid; line-height: 1.5; }
+  th { text-align: left; font-weight: 500; color: var(--dark-warm); padding: 6pt 7pt; border-bottom: 0.6pt solid #d8d5c8; }
+  td { padding: 5pt 7pt; border-bottom: 0.25pt solid var(--border); vertical-align: top; }
+  table.compact th { padding: 4pt 6pt; font-size: 8.6pt; }
+  table.compact td { padding: 3.5pt 6pt; font-size: 8.6pt; }
+  td.c, th.c { text-align: center; }
+  td.nowrap { white-space: nowrap; }
+
+  .callout { background: var(--ivory); padding: 10pt 14pt; border-radius: 3pt; margin: 12pt 0; break-inside: avoid; }
+  .takeaway { background: var(--ivory); border-radius: 4pt; padding: 11pt 15pt; margin: 14pt 0; break-inside: avoid; }
+  .takeaway-label { font-size: 9pt; color: var(--brand); letter-spacing: 0.5pt; margin-bottom: 4pt; font-weight: 500; }
+  .takeaway ul { margin-bottom: 0; }
+
+  .tag { display: inline-block; background: var(--tag-bg); color: var(--brand); font-size: 9pt; font-weight: 500; padding: 1.5pt 7pt; border-radius: 3pt; margin: 0 4pt 4pt 0; }
+
+  figure { margin: 12pt 0; break-inside: avoid; }
+  figure svg { display: block; margin: 0 auto; width: 100%; height: auto; }
+  figcaption { font-size: 9pt; color: var(--stone); margin-top: 6pt; text-align: center; }
+
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10pt; margin: 10pt 0 12pt 0; break-inside: avoid; }
+  .card { background: var(--ivory); border-radius: 4pt; padding: 10pt 12pt; }
+  .card h4 { font-size: 11pt; font-weight: 500; margin-bottom: 2pt; }
+  .card .who { font-size: 8.6pt; color: var(--stone); margin-bottom: 6pt; }
+  .card ul { padding-left: 13pt; margin: 0; font-size: 9.2pt; line-height: 1.55; }
+
+  .chapter { break-before: page; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<section class="cover">
+  <div>
+    <div class="cover-eyebrow">项目建设方案 · V1.0</div>
+    <div class="cover-title">跨境零售电商平台<br>建设方案</div>
+    <div class="cover-sub">面向美国与中国零售消费者的自营 + 多商家电商平台：顾客、商家、管理员三端，覆盖产品、销售、会员、广告、佣金奖励、活动六大业务模块。</div>
+    <div class="cover-tags">
+      <span class="tag">中美双市场</span><span class="tag">三端一体</span><span class="tag">五种主流支付</span><span class="tag">可扩展为多商家平台</span>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <strong>致：厦门迪礼伞业 · 厦门迈科德信息科技有限公司</strong><br>
+    编制：项目负责人　·　2026 年 11 月<br>
+    本文件为方案讨论稿，范围、周期与费用以双方确认后的需求说明书为准
+  </div>
+</section>
+
+<!-- TOC -->
+<section class="toc">
+  <h2>目录</h2>
+  <div class="toc-item"><span class="toc-num">01</span><a class="toc-title" href="#ch1">执行摘要</a><span class="toc-page">{{P1}}</span></div>
+  <div class="toc-item"><span class="toc-num">02</span><a class="toc-title" href="#ch2">项目背景与建设目标</a><span class="toc-page">{{P2}}</span></div>
+  <div class="toc-item"><span class="toc-num">03</span><a class="toc-title" href="#ch3">平台总体架构</a><span class="toc-page">{{P3}}</span></div>
+  <div class="toc-item"><span class="toc-num">04</span><a class="toc-title" href="#ch4">三端功能规划</a><span class="toc-page">{{P4}}</span></div>
+  <div class="toc-item"><span class="toc-num">05</span><a class="toc-title" href="#ch5">六大业务模块</a><span class="toc-page">{{P5}}</span></div>
+  <div class="toc-item"><span class="toc-num">06</span><a class="toc-title" href="#ch6">支付与结算方案</a><span class="toc-page">{{P6}}</span></div>
+  <div class="toc-item"><span class="toc-num">07</span><a class="toc-title" href="#ch7">跨境运营与合规要点</a><span class="toc-page">{{P7}}</span></div>
+  <div class="toc-item"><span class="toc-num">08</span><a class="toc-title" href="#ch8">技术方案</a><span class="toc-page">{{P8}}</span></div>
+  <div class="toc-item"><span class="toc-num">09</span><a class="toc-title" href="#ch9">实施计划与交付</a><span class="toc-page">{{P9}}</span></div>
+  <div class="toc-item"><span class="toc-num">10</span><a class="toc-title" href="#ch10">合作模式与运维保障</a><span class="toc-page">{{P10}}</span></div>
+  <div class="toc-item"><span class="toc-num">11</span><a class="toc-title" href="#ch11">需甲方确认的事项</a><span class="toc-page">{{P11}}</span></div>
+</section>
+
+<!-- 01 -->
+<section class="chapter" id="ch1">
+  <div class="chapter-num">01 · Executive Summary</div>
+  <h1>执行摘要</h1>
+  <p class="lead">
+    本项目为厦门迪礼伞业与厦门迈科德建设一个<span class="hl">自有品牌的跨境零售电商平台</span>，参照亚马逊的购物体验，直接面向美国和中国的零售消费者销售家居用品、生活用品、礼品、光电与灯具、电器、雨伞与晴雨伞。平台第一阶段以自营方式上线，底层从第一天起按<span class="hl">多商家架构</span>设计，未来开放第三方商家入驻时无需推倒重来。
+  </p>
+
+  <h2>方案要点</h2>
+  <ul>
+    <li><strong>三端一体：</strong>顾客端（中英双语 Web，适配手机与电脑）、商家后台、平台管理后台，共用一套业务中台。</li>
+    <li><strong>六大模块：</strong>产品、订单与销售额、会员、广告、佣金奖励、营销活动，按“先能卖、再卖好、后开放”的顺序分期交付。</li>
+    <li><strong>两套支付体系：</strong>美国用户使用信用卡、PayPal、Apple Pay；中国用户使用微信支付、支付宝。支付层统一封装，后续增加渠道不影响业务代码。</li>
+    <li><strong>双站点部署：</strong>国际站部署在海外云，国内站部署在境内云并完成 ICP 备案，代码同源、数据分区，同时满足访问速度与两地数据合规。</li>
+    <li><strong>会员画像：</strong>注册时收集公司、行业 / 销售领域、购买用途等资料，形成用户画像，用于定制推荐、定向营销与企业定制询价。</li>
+    <li><strong>务实的技术路线：</strong>基于成熟的开源电商系统二次开发，而非从零定制，控制建设成本、缩短上线时间。</li>
+    <li><strong>分三期实施：</strong>一期自营站上线（开发约 150 工时，整体约 6–8 周），二期国内站与营销深化，三期开放多商家入驻。</li>
+  </ul>
+
+  <div class="takeaway">
+    <div class="takeaway-label">本方案回答的问题</div>
+    <ul>
+      <li>平台长什么样、三端分别给谁用、能做什么？（第 03–05 章）</li>
+      <li>中美两地用户怎么付款、钱怎么结算到账？（第 06 章）</li>
+      <li>卖到美国和国内，需要提前准备哪些资质与合规事项？（第 07 章）</li>
+      <li>怎么分期做、每期交付什么、需要甲方配合什么？（第 09–11 章）</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="chapter" id="ch2">
+  <div class="chapter-num">02 · Background</div>
+  <h1>项目背景与建设目标</h1>
+  <p class="lead">甲方拥有成熟的自有产品线，目前缺少一个能直接触达终端消费者、自主掌握用户与数据的线上零售渠道。</p>
+
+  <h2>业务定位</h2>
+  <table>
+    <thead><tr><th style="width:20%">维度</th><th>定位</th></tr></thead>
+    <tbody>
+      <tr><td>商业模式</td><td>一期 B2C 自营（品牌直营）；三期升级为“自营 + 第三方商家”的综合零售平台，平台向入驻商家收取佣金</td></tr>
+      <tr><td>目标市场</td><td>美国零售消费者（英文、美元）与中国零售消费者（中文、人民币）</td></tr>
+      <tr><td>主营品类</td><td>家居用品、生活用品、礼品、光电产品、灯具、电器、雨伞、晴雨伞</td></tr>
+      <tr><td>体验参照</td><td>亚马逊：强搜索、分类导航、商品详情与评价、购物车、愿望清单、一键复购、订单追踪</td></tr>
+      <tr><td>市场类型</td><td>面向零售市场（To C），兼顾礼品场景与小批量定制询价</td></tr>
+    </tbody>
+  </table>
+
+  <h2>目标用户画像</h2>
+  <table>
+    <thead><tr><th style="width:20%">用户</th><th>主要诉求</th><th style="width:34%">平台对应设计</th></tr></thead>
+    <tbody>
+      <tr><td>美国消费者</td><td>英文界面、美元标价、熟悉的支付方式、清晰的运费与到货时间、无忧退货</td><td>英文站、信用卡 / PayPal / Apple Pay、运费模板与预计送达、退货流程</td></tr>
+      <tr><td>中国消费者</td><td>中文界面、人民币、微信与支付宝、手机上下单方便</td><td>中文站、微信支付 / 支付宝、移动端优先设计，二期可扩展小程序</td></tr>
+      <tr><td>礼品买家</td><td>选礼效率、包装与贺卡、送达他人地址</td><td>礼品专区、按场景 / 价位筛选、礼品包装选项、礼品卡</td></tr>
+      <tr><td>企业 / 定制客户</td><td>批量采购、礼品定制（如伞面印 Logo）、按行业挑选合适产品</td><td>注册时填写公司与行业资料，按画像推荐商品，在线提交定制询价</td></tr>
+      <tr><td>入驻商家（三期）</td><td>上架简单、看得到销售数据、结算透明</td><td>商家后台、销售报表、对账与分账结算</td></tr>
+    </tbody>
+  </table>
+
+  <h2>建设目标</h2>
+  <ol>
+    <li><strong>能卖：</strong>一期完成国际站上线，商品可浏览、搜索、下单、支付、发货、售后的完整闭环。</li>
+    <li><strong>卖好：</strong>二期完善会员、优惠券、活动、广告与分销返佣，形成复购与拉新机制；国内站上线。</li>
+    <li><strong>开放：</strong>三期支持第三方商家入驻、类目佣金、分账结算，平台从单一品牌店升级为综合零售平台。</li>
+  </ol>
+</section>
+
+<!-- 03 -->
+<section class="chapter" id="ch3">
+  <div class="chapter-num">03 · Architecture</div>
+  <h1>平台总体架构</h1>
+  <p class="lead">三端共用一个业务中台：前端各自独立、后台能力复用，所有数据天然带有“商家”维度，这是未来开放多商家的前提。</p>
+
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 430" width="640" height="430">
+      <style>
+        text { font-family: "Kami Serif SC", "Noto Serif SC", "SimSun", serif; }
+        .lbl { font-size: 10px; fill: #6b6a64; letter-spacing: 1px; }
+        .box { fill: #faf9f5; stroke: #e0ddd0; stroke-width: 1; }
+        .key { fill: #E4ECF5; stroke: #1B365D; stroke-width: 0.8; }
+        .t { font-size: 12px; fill: #141413; font-weight: 500; }
+        .s { font-size: 9.5px; fill: #6b6a64; }
+      </style>
+      <defs>
+        <marker id="ar" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto"><polygon points="0 0, 8 2.5, 0 5" fill="#8a887f"/></marker>
+      </defs>
+
+      <!-- Layer 1 -->
+      <text x="0" y="14" class="lbl">接入层 · 三端</text>
+      <rect x="0" y="22" width="150" height="54" rx="4" class="key"/>
+      <text x="75" y="44" text-anchor="middle" class="t" fill="#1B365D">顾客端</text>
+      <text x="75" y="62" text-anchor="middle" class="s">中 / 英 Web · 手机 H5</text>
+      <rect x="164" y="22" width="150" height="54" rx="4" class="box"/>
+      <text x="239" y="44" text-anchor="middle" class="t">商家后台</text>
+      <text x="239" y="62" text-anchor="middle" class="s">商品 · 订单 · 报表</text>
+      <rect x="328" y="22" width="150" height="54" rx="4" class="box"/>
+      <text x="403" y="44" text-anchor="middle" class="t">平台管理后台</text>
+      <text x="403" y="62" text-anchor="middle" class="s">审核 · 运营 · 结算 · 风控</text>
+
+      <line x1="239" y1="80" x2="239" y2="100" stroke="#8a887f" stroke-width="1" marker-end="url(#ar)"/>
+
+      <!-- Layer 2 -->
+      <text x="0" y="114" class="lbl">网关层</text>
+      <rect x="0" y="122" width="478" height="40" rx="4" class="box"/>
+      <text x="239" y="146" text-anchor="middle" class="s"><tspan class="t" style="font-size:11.5px">API 网关</tspan>　登录鉴权 · 权限 · 多语言 · 多币种 · 限流 · 日志</text>
+
+      <line x1="239" y1="166" x2="239" y2="186" stroke="#8a887f" stroke-width="1" marker-end="url(#ar)"/>
+
+      <!-- Layer 3 -->
+      <text x="0" y="200" class="lbl">业务中台 · 按模块拆分</text>
+      <g>
+        <rect x="0"   y="208" width="88" height="40" rx="4" class="key"/><text x="44"  y="232" text-anchor="middle" class="t" fill="#1B365D">商品</text>
+        <rect x="97"  y="208" width="88" height="40" rx="4" class="key"/><text x="141" y="232" text-anchor="middle" class="t" fill="#1B365D">订单 · 销售</text>
+        <rect x="194" y="208" width="88" height="40" rx="4" class="key"/><text x="238" y="232" text-anchor="middle" class="t" fill="#1B365D">会员</text>
+        <rect x="291" y="208" width="88" height="40" rx="4" class="key"/><text x="335" y="232" text-anchor="middle" class="t" fill="#1B365D">广告</text>
+        <rect x="388" y="208" width="90" height="40" rx="4" class="key"/><text x="433" y="232" text-anchor="middle" class="t" fill="#1B365D">佣金奖励</text>
+
+        <rect x="0"   y="256" width="88" height="40" rx="4" class="key"/><text x="44"  y="280" text-anchor="middle" class="t" fill="#1B365D">营销活动</text>
+        <rect x="97"  y="256" width="88" height="40" rx="4" class="box"/><text x="141" y="280" text-anchor="middle" class="t">支付中心</text>
+        <rect x="194" y="256" width="88" height="40" rx="4" class="box"/><text x="238" y="280" text-anchor="middle" class="t">商家与结算</text>
+        <rect x="291" y="256" width="88" height="40" rx="4" class="box"/><text x="335" y="280" text-anchor="middle" class="t">搜索推荐</text>
+        <rect x="388" y="256" width="90" height="40" rx="4" class="box"/><text x="433" y="280" text-anchor="middle" class="t">评价 · 消息</text>
+      </g>
+
+      <line x1="239" y1="300" x2="239" y2="320" stroke="#8a887f" stroke-width="1" marker-end="url(#ar)"/>
+
+      <!-- Layer 4 -->
+      <text x="0" y="334" class="lbl">数据与基础设施</text>
+      <rect x="0" y="342" width="478" height="40" rx="4" class="box"/>
+      <text x="239" y="366" text-anchor="middle" class="s">关系数据库 · 缓存 · 搜索引擎 · 消息队列 · 对象存储 + CDN · 监控告警</text>
+
+      <rect x="0" y="390" width="234" height="36" rx="4" class="box"/>
+      <text x="117" y="412" text-anchor="middle" class="s"><tspan class="t" style="font-size:11px">国际站</tspan>　海外云 · 美元 · 英文</text>
+      <rect x="244" y="390" width="234" height="36" rx="4" class="box"/>
+      <text x="361" y="412" text-anchor="middle" class="s"><tspan class="t" style="font-size:11px">国内站</tspan>　境内云 · 人民币 · 中文</text>
+
+      <!-- External -->
+      <text x="502" y="14" class="lbl">第三方服务</text>
+      <rect x="503" y="22" width="136" height="404" rx="4" fill="none" stroke="#e0ddd0" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="571" y="54"  text-anchor="middle" class="t">信用卡 · Apple Pay</text>
+      <text x="571" y="70"  text-anchor="middle" class="s">持牌收单服务商</text>
+      <text x="571" y="104" text-anchor="middle" class="t">PayPal</text>
+      <text x="571" y="138" text-anchor="middle" class="t">微信支付</text>
+      <text x="571" y="172" text-anchor="middle" class="t">支付宝</text>
+      <line x1="522" y1="196" x2="620" y2="196" stroke="#e8e6dc" stroke-width="0.8"/>
+      <text x="571" y="224" text-anchor="middle" class="t">物流与轨迹</text>
+      <text x="571" y="240" text-anchor="middle" class="s">USPS / UPS / 国内快递</text>
+      <text x="571" y="274" text-anchor="middle" class="t">销售税计算</text>
+      <text x="571" y="308" text-anchor="middle" class="t">邮件 · 短信</text>
+      <text x="571" y="342" text-anchor="middle" class="t">广告与统计</text>
+      <text x="571" y="358" text-anchor="middle" class="s">Google · Meta 等</text>
+      <line x1="482" y1="276" x2="498" y2="276" stroke="#8a887f" stroke-width="1" marker-end="url(#ar)"/>
+    </svg>
+    <figcaption>图 1　平台总体架构：三端共享一个业务中台，深色模块为本次六大业务模块</figcaption>
+  </figure>
+
+  <h2>关键架构决策</h2>
+  <table>
+    <thead><tr><th style="width:24%">决策</th><th>做法</th><th style="width:30%">带来的好处</th></tr></thead>
+    <tbody>
+      <tr><td>多商家优先的数据模型</td><td>商品、订单、结算、报表等数据从一期起都带“商家编号”，迪礼 / 迈科德作为平台的第一个自营商家</td><td>三期开放入驻时只需开放入口与规则，不需要数据迁移</td></tr>
+      <tr><td>双站点、同源代码</td><td>国际站与国内站共用一套代码，按站点配置语言、币种、支付渠道、物流与税费；数据分别存储</td><td>两边访问都快；满足国内个人信息境内存储要求；维护一套代码</td></tr>
+      <tr><td>支付中心统一封装</td><td>业务只调用“创建支付 / 退款 / 查询”，具体渠道由支付中心适配</td><td>后续增加 Google Pay、分期付款等渠道无需改订单逻辑</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 04 -->
+<section class="chapter" id="ch4">
+  <div class="chapter-num">04 · Three Portals</div>
+  <h1>三端功能规划</h1>
+  <p class="lead">三端分别服务消费者、商家与平台运营者，权限严格隔离：商家只能看到自己的商品、订单和数据，管理员掌握全局。</p>
+
+  <div class="grid3">
+    <div class="card">
+      <h4>顾客端</h4>
+      <div class="who">美国 / 中国消费者 · Web + 手机 H5</div>
+      <ul>
+        <li>首页、分类导航、品牌馆、礼品专区</li>
+        <li>关键词搜索、筛选排序、搜索联想</li>
+        <li>商品详情：多图视频、规格选择、评价晒图、问答</li>
+        <li>购物车、愿望清单、再次购买</li>
+        <li>结算：地址、运费、税费、优惠券、支付</li>
+        <li>订单追踪、退换货申请、发票 / 收据</li>
+        <li>会员中心：等级、积分、优惠券、邀请返利</li>
+        <li>中英切换、美元 / 人民币标价</li>
+        <li>邮箱 / 手机号 / Google / Apple / 微信登录</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>商家后台</h4>
+      <div class="who">一期自营团队使用 · 三期开放入驻商家</div>
+      <ul>
+        <li>商品发布：多规格 SKU、中英文描述、批量导入</li>
+        <li>库存管理、库存预警</li>
+        <li>订单处理：审核、打单、发货、物流回传</li>
+        <li>售后处理：退款、退货、换货、纠纷</li>
+        <li>店铺装修：店铺首页、商品推荐位</li>
+        <li>营销工具：店铺优惠券、限时折扣</li>
+        <li>广告投放：购买站内推广位、查看效果</li>
+        <li>销售报表：销售额、订单量、转化率、热销品</li>
+        <li>结算对账、提现（三期）、子账号权限</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>平台管理后台</h4>
+      <div class="who">甲方平台运营与管理人员</div>
+      <ul>
+        <li>经营看板：全站 GMV、订单、用户、转化</li>
+        <li>类目、品牌、属性、站点配置</li>
+        <li>商品审核、违规下架</li>
+        <li>商家入驻审核、保证金、等级（三期）</li>
+        <li>会员体系、积分规则配置</li>
+        <li>平台活动、优惠券、广告位管理</li>
+        <li>佣金规则、分销返佣、结算与分账</li>
+        <li>内容管理：Banner、专题页、帮助中心</li>
+        <li>风控、操作日志、角色与权限</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>顾客购物主流程</h2>
+  <figure>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 96" width="640" height="96">
+      <style>
+        text { font-family: "Kami Serif SC", "Noto Serif SC", "SimSun", serif; }
+        .box { fill: #faf9f5; stroke: #e0ddd0; stroke-width: 1; }
+        .t { font-size: 11.5px; fill: #141413; font-weight: 500; }
+        .s { font-size: 9px; fill: #6b6a64; }
+      </style>
+      <defs><marker id="ar2" markerWidth="8" markerHeight="5" refX="8" refY="2.5" orient="auto"><polygon points="0 0, 8 2.5, 0 5" fill="#8a887f"/></marker></defs>
+      <g>
+        <rect x="0"   y="10" width="78" height="50" rx="4" class="box"/><text x="39"  y="32" text-anchor="middle" class="t">搜索 / 浏览</text><text x="39" y="49" text-anchor="middle" class="s">分类 · 推荐</text>
+        <rect x="94"  y="10" width="78" height="50" rx="4" class="box"/><text x="133" y="32" text-anchor="middle" class="t">商品详情</text><text x="133" y="49" text-anchor="middle" class="s">评价 · 问答</text>
+        <rect x="188" y="10" width="78" height="50" rx="4" class="box"/><text x="227" y="32" text-anchor="middle" class="t">加入购物车</text><text x="227" y="49" text-anchor="middle" class="s">或立即购买</text>
+        <rect x="282" y="10" width="78" height="50" rx="4" fill="#E4ECF5" stroke="#1B365D" stroke-width="0.8"/><text x="321" y="32" text-anchor="middle" class="t" fill="#1B365D">结算支付</text><text x="321" y="49" text-anchor="middle" class="s">五种支付</text>
+        <rect x="376" y="10" width="78" height="50" rx="4" class="box"/><text x="415" y="32" text-anchor="middle" class="t">商家发货</text><text x="415" y="49" text-anchor="middle" class="s">物流回传</text>
+        <rect x="470" y="10" width="78" height="50" rx="4" class="box"/><text x="509" y="32" text-anchor="middle" class="t">签收评价</text><text x="509" y="49" text-anchor="middle" class="s">获得积分</text>
+        <rect x="564" y="10" width="76" height="50" rx="4" class="box"/><text x="602" y="32" text-anchor="middle" class="t">复购 / 分享</text><text x="602" y="49" text-anchor="middle" class="s">邀请返利</text>
+      </g>
+      <g stroke="#8a887f" stroke-width="1" marker-end="url(#ar2)">
+        <line x1="80" y1="35" x2="92" y2="35"/><line x1="174" y1="35" x2="186" y2="35"/><line x1="268" y1="35" x2="280" y2="35"/>
+        <line x1="362" y1="35" x2="374" y2="35"/><line x1="456" y1="35" x2="468" y2="35"/><line x1="550" y1="35" x2="562" y2="35"/>
+      </g>
+      <text x="415" y="86" text-anchor="middle" class="s">售后分支：签收前可取消，签收后可申请退款 / 退货 / 换货，由商家后台处理，平台可介入仲裁</text>
+    </svg>
+    <figcaption>图 2　从浏览到复购的闭环，每一步都有对应的数据埋点，用于销售分析与广告效果评估</figcaption>
+  </figure>
+</section>
+
+<!-- 05 -->
+<section class="chapter" id="ch5">
+  <div class="chapter-num">05 · Business Modules</div>
+  <h1>六大业务模块</h1>
+  <p class="lead">六个模块按期次交付。下表中“一期”为上线必备，“二期 / 三期”为增长与开放能力。</p>
+
+  <h2>5.1 产品</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">功能</th><th>说明</th><th class="c" style="width:9%">期次</th></tr></thead>
+    <tbody>
+      <tr><td>类目与属性</td><td>多级类目；按类目配置属性模板，如灯具的功率 / 色温 / 电压、雨伞的伞面尺寸 / 骨数 / 防晒指数</td><td class="c">一期</td></tr>
+      <tr><td>商品与 SKU</td><td>多规格组合、独立价格与库存、多图与视频、中英文双语描述</td><td class="c">一期</td></tr>
+      <tr><td>多站点定价</td><td>同一商品在国际站以美元、国内站以人民币独立定价，可设站点上下架</td><td class="c">一期</td></tr>
+      <tr><td>批量导入导出</td><td>Excel 模板批量上架、改价、改库存</td><td class="c">一期</td></tr>
+      <tr><td>评价与问答</td><td>已购用户评价、晒图、追评；商品问答；差评预警</td><td class="c">一期</td></tr>
+      <tr><td>合规信息</td><td>认证标识（如 UL、FCC、3C）、加州 Prop 65 警示、电器电压与插头规格字段</td><td class="c">一期</td></tr>
+      <tr><td>定制询价</td><td>如伞面印 Logo 等小批量定制，顾客提交需求，商家后台报价跟进</td><td class="c">一期</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.2 订单与销售额</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">功能</th><th>说明</th><th class="c" style="width:9%">期次</th></tr></thead>
+    <tbody>
+      <tr><td>订单全流程</td><td>下单、支付、发货、签收、完成；超时未付自动取消；多商家订单自动拆单</td><td class="c">一期</td></tr>
+      <tr><td>运费与税费</td><td>按重量 / 件数 / 地区的运费模板；美国按州计算销售税</td><td class="c">一期</td></tr>
+      <tr><td>售后</td><td>退款、退货退款、换货；部分退款；售后原因统计</td><td class="c">一期</td></tr>
+      <tr><td>销售报表</td><td>按日 / 周 / 月、站点、类目、商品、渠道统计销售额、订单量、客单价、退款率</td><td class="c">一期</td></tr>
+      <tr><td>经营看板</td><td>实时 GMV、转化漏斗（访问→加购→下单→支付）、热销与滞销商品</td><td class="c">二期</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.3 会员与用户画像</h2>
+  <p>会员体系由两部分组成：注册时收集的<span class="hl">会员资料与画像</span>，用于了解“谁在买、为什么买”，支撑定制化推荐与服务；以及等级、积分等<span class="hl">会员权益</span>，用于促进复购。</p>
+  <table class="compact" style="break-inside:auto">
+    <thead><tr><th style="width:24%">功能</th><th>说明</th><th class="c" style="width:9%">期次</th></tr></thead>
+    <tbody>
+      <tr><td>账号体系</td><td>邮箱、手机号注册；Google / Apple 登录（国际站）、微信登录（国内站）</td><td class="c">一期</td></tr>
+      <tr><td>注册资料</td><td>邮箱、姓名、公司名称、所属行业 / 销售领域、职位、国家 / 地区、购买用途（自用 / 送礼 / 企业采购 / 转售）、感兴趣品类、预计采购规模；字段及必填项可在后台配置</td><td class="c">一期</td></tr>
+      <tr><td>用户画像与标签</td><td>根据注册资料与购买行为自动打标签，如“企业采购 · 礼品 · 美国”；后台可按标签筛选会员、导出名单</td><td class="c">一期</td></tr>
+      <tr><td>定制化服务</td><td>按画像展示推荐商品与专属优惠；企业客户可直接发起定制询价，后台看到其完整资料后跟进报价</td><td class="c">一期</td></tr>
+      <tr><td>会员等级</td><td>按累计消费自动升级，不同等级享受专属折扣、包邮门槛、生日礼；企业客户可单独设置协议价</td><td class="c">二期</td></tr>
+      <tr><td>积分与资料激励</td><td>购物、评价、完善资料获取积分；下单抵扣；兑换商品或优惠券</td><td class="c">二期</td></tr>
+      <tr><td>用户分群营销</td><td>按画像标签与消费金额、频次、最近购买时间分群，定向发券与营销邮件</td><td class="c">二期</td></tr>
+      <tr><td>付费会员（可选）</td><td>年费会员享受包邮与会员价，类似 Prime 模式，是否启用由甲方决定</td><td class="c">三期</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">收集公司与行业资料需在注册页明示用途并取得用户同意，相关条款写入隐私政策。</p>
+
+  <h2>5.4 广告</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">功能</th><th>说明</th><th class="c" style="width:9%">期次</th></tr></thead>
+    <tbody>
+      <tr><td>站内运营位</td><td>首页 Banner、分类页推荐位、专题页，由平台运营配置与排期</td><td class="c">一期</td></tr>
+      <tr><td>站外投放对接</td><td>Google Ads、Meta 像素与转化回传，商品数据源（Google Merchant Center）</td><td class="c">二期</td></tr>
+      <tr><td>商家推广（竞价）</td><td>商家为商品购买搜索结果与详情页的推广位，按点击计费，后台查看曝光、点击、花费与带来的成交</td><td class="c">三期</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.5 佣金奖励</h2>
+  <p>佣金在本平台中有两层含义，系统分别设计：</p>
+  <table class="compact">
+    <thead><tr><th style="width:24%">类型</th><th>说明</th><th class="c" style="width:9%">期次</th></tr></thead>
+    <tbody>
+      <tr><td>推广返佣（对用户 / 达人）</td><td>用户或合作达人生成专属推广链接，带来成交后按比例获得返佣；支持邀请新人奖励。国内站建议分销层级不超过两级，以规避合规风险</td><td class="c">二期</td></tr>
+      <tr><td>平台佣金（对商家）</td><td>按类目设置费率，从入驻商家的每笔成交中自动扣除，结算时生成明细</td><td class="c">三期</td></tr>
+      <tr><td>结算与提现</td><td>佣金冻结期（如确认收货后一定天数无售后再入账）、提现申请与审核、对账报表</td><td class="c">二 / 三期</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5.6 营销活动</h2>
+  <table class="compact">
+    <thead><tr><th style="width:24%">功能</th><th>说明</th><th class="c" style="width:9%">期次</th></tr></thead>
+    <tbody>
+      <tr><td>优惠券</td><td>满减券、折扣券、新人券、指定商品券；平台券与店铺券叠加规则</td><td class="c">一期</td></tr>
+      <tr><td>限时折扣 / 闪购</td><td>指定时段特价、倒计时、限量</td><td class="c">二期</td></tr>
+      <tr><td>满减 / 满赠 / 组合购</td><td>如“买雨伞送伞套”“灯具两件九折”</td><td class="c">二期</td></tr>
+      <tr><td>大促活动</td><td>按市场节点配置专题会场：美国黑色星期五、网络星期一、圣诞季；国内 618、双 11；雨季雨伞专场</td><td class="c">二期</td></tr>
+      <tr><td>礼品卡</td><td>电子礼品卡购买与赠送，契合礼品品类</td><td class="c">二期</td></tr>
+      <tr><td>营销邮件 / 短信</td><td>购物车放弃提醒、降价提醒、活动通知，带退订机制</td><td class="c">二期</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 06 -->
+<section class="chapter" id="ch6">
+  <div class="chapter-num">06 · Payments</div>
+  <h1>支付与结算方案</h1>
+  <p class="lead">支付是本项目受外部条件约束最大的环节：<span class="hl">能接入哪些渠道，取决于甲方用哪个公司主体去开户</span>。建议尽早启动开户，系统开发与开户审核并行。</p>
+
+  <h2>支付渠道规划</h2>
+  <table class="compact">
+    <thead><tr><th style="width:15%">站点</th><th style="width:20%">支付方式</th><th>接入方式</th><th style="width:20%">开户主体</th></tr></thead>
+    <tbody>
+      <tr><td>国际站</td><td>信用卡 / 借记卡</td><td>通过持牌收单服务商的托管支付组件接入，卡号不经过平台服务器</td><td>见下方说明</td></tr>
+      <tr><td>国际站</td><td>Apple Pay</td><td>通常由同一收单服务商提供，需完成域名验证；在 Safari 与 iPhone 上显示</td><td>同上</td></tr>
+      <tr><td>国际站</td><td>PayPal</td><td>PayPal Checkout 标准接入，支持 PayPal 余额与 PayPal 内绑定的卡</td><td>企业 PayPal 账户</td></tr>
+      <tr><td>国内站</td><td>微信支付</td><td>电脑端扫码支付、手机浏览器 H5 支付、微信内 JSAPI 支付</td><td>国内企业主体</td></tr>
+      <tr><td>国内站</td><td>支付宝</td><td>电脑网站支付、手机网站支付</td><td>国内企业主体</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <strong>信用卡收单的主体问题：</strong>常见的国际收单服务商（如 Stripe）目前不支持中国内地公司直接开户，通常需以香港、美国等地公司主体申请。若暂无海外主体，可评估面向中国企业的跨境收单持牌机构，或先以 PayPal 起步。最终以开户审核结果为准。
+  </div>
+
+  <h2>支付流程与安全</h2>
+  <ul>
+    <li><strong>以异步通知为准：</strong>订单状态以服务商回调验签结果更新，并定时对账补偿，防止漏单与重复扣款。</li>
+    <li><strong>不存储卡号：</strong>卡号由服务商托管组件采集，平台只保存支付令牌，降低 PCI DSS 合规负担。</li>
+    <li><strong>退款原路返回：</strong>售后审核通过后原路退回，支持部分退款。</li>
+    <li><strong>风控：</strong>启用 3D Secure 与欺诈评分；平台侧对异常下单频次、地址、IP 做规则拦截。</li>
+  </ul>
+
+  <h2>币种与结算</h2>
+  <ul>
+    <li><strong>币种：</strong>国际站以美元、国内站以人民币标价与收款，不做站内实时换汇。</li>
+    <li><strong>资金归属：</strong>一期自营，货款全部进入甲方账户；三期多商家时，平台代收后扣除佣金再结算给商家，需采用支付服务商的分账 / 平台型产品，避免形成资金池。</li>
+    <li><strong>对账：</strong>每日自动下载渠道账单与订单逐笔核对，差异进入人工处理队列；三期增加商家结算单、佣金明细与提现记录。</li>
+  </ul>
+</section>
+
+<!-- 07 -->
+<section class="chapter" id="ch7">
+  <div class="chapter-num">07 · Cross-border</div>
+  <h1>跨境运营与合规要点</h1>
+  <p class="lead">以下事项不属于软件开发本身，但会直接影响上线时间与经营风险，建议与开发同步推进。具体要求以相关主管部门与专业顾问意见为准。</p>
+
+  <h2>产品认证</h2>
+  <table>
+    <thead><tr><th style="width:20%">品类</th><th>美国市场常见要求</th><th style="width:32%">中国市场常见要求</th></tr></thead>
+    <tbody>
+      <tr><td>灯具、光电产品</td><td>UL / ETL 安全认证（大型零售渠道普遍要求）；含电子驱动的产品通常涉及 FCC 认证；部分产品有能效标识要求</td><td>属于 3C 强制性认证目录的产品需取得 3C 认证</td></tr>
+      <tr><td>电器</td><td>UL / ETL 安全认证、FCC；美国电压 120V / 60Hz，插头规格需匹配</td><td>3C 强制性认证、能效标识（适用产品）</td></tr>
+      <tr><td>雨伞、家居、礼品</td><td>加州 Prop 65 警示（含特定化学物质时）；儿童相关产品适用 CPSC 规定</td><td>符合相应产品国家标准，标签信息完整</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">平台在商品资料中预留认证编号与证书上传字段，后台可按类目设置“必填认证”，未提交的商品不能上架。</p>
+
+  <h2>税务、物流与数据</h2>
+  <table>
+    <thead><tr><th style="width:20%">事项</th><th>说明与平台对应设计</th></tr></thead>
+    <tbody>
+      <tr><td>美国销售税</td><td>美国各州规则不同，销售额达到某州门槛后需在该州登记并代收销售税；开放第三方商家后，平台可能承担“市场平台代收”义务。平台接入专业税费计算服务，按收货地址自动算税</td></tr>
+      <tr><td>进口关税</td><td>从中国发往美国的商品需考虑进口关税与清关成本，政策变化较快，定价时需预留空间；建议与报关 / 物流服务商确认最新税率</td></tr>
+      <tr><td>物流模式</td><td>两种可选：中国直发（跨境小包，成本低、时效长）与美国海外仓备货（时效快、需备货资金）。平台运费模板与发货仓库可按商品配置，两种模式可并存</td></tr>
+      <tr><td>中国站备案</td><td>国内站服务器在境内，需办理 ICP 备案；经营性电商一般还需评估是否办理 ICP 经营许可证。备案通常需数周，建议一期即启动</td></tr>
+      <tr><td>个人信息保护</td><td>中国用户数据存储在境内（《个人信息保护法》）；美国用户适用加州 CCPA 等规定。两站均提供隐私政策、用户数据导出与删除功能、Cookie 同意</td></tr>
+      <tr><td>法律文本</td><td>用户协议、隐私政策、退货政策、商家入驻协议（三期）需由甲方法务或律师审定，平台提供页面与版本管理</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 08 -->
+<section class="chapter" id="ch8">
+  <div class="chapter-num">08 · Technology</div>
+  <h1>技术方案</h1>
+  <p class="lead">技术路线：<span class="hl">基于成熟的开源电商系统二次开发</span>。商品、订单、购物车、后台等通用能力直接复用，开发精力集中在甲方特有的需求上，如会员画像、定制询价、中英双站与支付适配。这样建设成本只有从零定制的一小部分，上线时间也大幅缩短。</p>
+
+  <h2>选型方向</h2>
+  <table>
+    <thead><tr><th style="width:22%">候选方向</th><th>特点</th><th style="width:30%">适用场景</th></tr></thead>
+    <tbody>
+      <tr><td>WooCommerce + 多商户插件</td><td>全球使用最广的开源电商方案之一，英文生态成熟，Stripe、PayPal、Apple Pay 插件完善，SEO 友好；多商户能力依赖插件</td><td>国际站，面向美国用户</td></tr>
+      <tr><td>国内开源多商户商城系统</td><td>原生支持多商户、微信支付、支付宝、小程序，中文后台习惯好；国际化与海外支付需要二次开发</td><td>国内站，面向中国用户</td></tr>
+    </tbody>
+  </table>
+  <p>一期第 1 周完成选型验证：按“支付渠道是否齐全、多商户能力、中英双语、二次开发难度、授权费用”五项打分后确定。注意部分开源系统或插件的商业使用需要购买授权，费用由甲方承担，选型时会列明。</p>
+
+  <h2>部署与安全</h2>
+  <table>
+    <thead><tr><th style="width:20%">维度</th><th>做法</th></tr></thead>
+    <tbody>
+      <tr><td>部署</td><td>国际站部署在海外云服务器，国内站部署在境内云服务器；图片走 CDN，两地访问均流畅</td></tr>
+      <tr><td>性能</td><td>页面缓存与图片压缩，主要页面在目标市场网络下首屏加载控制在 3 秒内</td></tr>
+      <tr><td>数据安全</td><td>每日自动备份数据库与文件，备份保存在独立存储；定期做恢复检查</td></tr>
+      <tr><td>系统安全</td><td>全站 HTTPS；后台强密码与登录保护；及时更新系统与插件安全补丁；卡号由支付服务商采集，平台不存储</td></tr>
+      <tr><td>可运营</td><td>商品、页面内容、活动、优惠券、运费、注册字段均可在后台配置，日常运营无需改代码</td></tr>
+      <tr><td>可扩展</td><td>保留接口，后续可对接 ERP、仓储系统、微信小程序；业务量增长后可逐步替换为定制模块</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 09 -->
+<section class="chapter" id="ch9">
+  <div class="chapter-num">09 · Roadmap</div>
+  <h1>实施计划与交付</h1>
+  <p class="lead">分三期推进，每期都能独立上线产生价值。一期纯开发约 <span class="hl">150 工时（25 个开发日，每日 6 小时）</span>，工时明细见报价单；整体周期还取决于商品资料准备、支付开户与备案审核等外部条件。</p>
+
+  <h2>分期范围</h2>
+  <table>
+    <thead><tr><th style="width:14%">期次</th><th style="width:13%">预估周期</th><th>交付范围</th><th style="width:20%">阶段目标</th></tr></thead>
+    <tbody>
+      <tr><td><strong>一期</strong><br>自营上线</td><td>约 6–8 周<br><span class="muted">开发 150 工时</span></td><td>国际站英文顾客端（电脑 + 手机）；后台管理；商品、订单、售后、销售报表；会员注册资料与用户画像；定制询价；基础优惠券；信用卡 / Apple Pay / PayPal；运费与销售税。同步启动国内站 ICP 备案与支付开户</td><td>美国市场开门营业，跑通交易闭环，开始积累会员画像</td></tr>
+      <tr><td><strong>二期</strong><br>增长运营</td><td>约 6–8 周</td><td>国内站中文顾客端；微信支付 / 支付宝；微信登录；会员等级与积分；限时折扣、满减满赠、大促会场、礼品卡；推广返佣；站外广告对接；画像分群营销</td><td>中美双市场运营，形成拉新与复购机制</td></tr>
+      <tr><td><strong>三期</strong><br>开放平台</td><td>约 6–8 周</td><td>商家入驻与审核；类目佣金与分账结算、提现；商家推广位；付费会员（可选）</td><td>升级为多商家综合零售平台</td></tr>
+    </tbody>
+  </table>
+
+  <h2>一期里程碑</h2>
+  <table>
+    <thead><tr><th style="width:18%">阶段</th><th style="width:14%">周次</th><th>主要工作</th><th style="width:24%">交付物</th></tr></thead>
+    <tbody>
+      <tr><td>需求与选型</td><td class="nowrap">第 1 周</td><td>确认功能清单与注册字段、系统选型验证、搭建测试环境</td><td>功能清单、选型结论</td></tr>
+      <tr><td>设计与开发</td><td class="nowrap">第 2–5 周</td><td>界面设计与前台定制、会员画像与询价开发、支付与物流对接、首批商品导入，每两周演示一次</td><td>可试用的测试站</td></tr>
+      <tr><td>测试</td><td class="nowrap">第 6 周</td><td>功能测试、手机与电脑兼容测试、支付真实小额交易测试</td><td>测试问题清单与修复</td></tr>
+      <tr><td>上线与培训</td><td class="nowrap">第 7 周</td><td>正式环境部署、域名与证书、上线检查、后台操作培训</td><td>上线网站、操作手册</td></tr>
+    </tbody>
+  </table>
+
+  <h2>交付清单</h2>
+  <ul>
+    <li>可运行的网站与后台，以及二次开发部分的源代码</li>
+    <li>服务器、域名、支付等账户的配置记录与管理权限移交清单</li>
+    <li>后台操作手册与运营培训</li>
+  </ul>
+</section>
+
+<!-- 10 -->
+<section class="chapter" id="ch10">
+  <div class="chapter-num">10 · Cooperation</div>
+  <h1>合作模式与运维保障</h1>
+  <p class="lead">本项目采用“<span class="hl">一次性建设费 + 长期运维与销售提成</span>”的合作模式：建设费覆盖网站搭建到上线，上线后乙方负责持续运维，并按网站销售额获得提成，双方利益与网站经营结果绑定。</p>
+
+  <h2>费用构成</h2>
+  <table>
+    <thead><tr><th style="width:22%">类别</th><th>内容</th><th style="width:26%">承担方式</th></tr></thead>
+    <tbody>
+      <tr><td>一期建设费</td><td>需求、选型、设计、开发、测试、上线、培训</td><td>一次性，金额见报价单</td></tr>
+      <tr><td>运维与销售提成</td><td>上线后的日常运维、故障处理、安全更新、小功能调整</td><td>按网站销售额比例提成，具体比例双方另行约定</td></tr>
+      <tr><td>二期、三期开发</td><td>国内站、营销深化、多商家开放</td><td>届时根据经营情况另行商定</td></tr>
+      <tr><td>第三方费用</td><td>云服务器、域名、CDN、开源系统或插件授权、邮件短信、支付手续费</td><td>甲方承担，实报实销</td></tr>
+      <tr><td>资质与合规</td><td>ICP 备案 / 许可证、产品认证、法律文本、商标</td><td>甲方办理，乙方协助</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">服务器、域名、支付、PayPal 等账户均以甲方名义开设，乙方获授权进行管理，保证甲方对资产与资金的完全掌控。</p>
+
+  <h2>运维保障</h2>
+  <ul>
+    <li><strong>质保：</strong>一期上线后 3 个月内修复系统缺陷不另收费。</li>
+    <li><strong>日常运维：</strong>服务器与网站运行监控、系统与插件安全更新、每日备份检查。</li>
+    <li><strong>响应：</strong>影响下单与支付的故障优先处理；一般问题在工作时间内响应。</li>
+    <li><strong>小调整：</strong>商品页面、活动配置、注册字段等小调整包含在运维范围内；新增功能模块另行商定。</li>
+    <li><strong>大促支持：</strong>黑五、双 11 等大促前做检查与准备，活动期间重点关注。</li>
+  </ul>
+</section>
+
+<!-- 11 -->
+<section class="chapter" id="ch11">
+  <div class="chapter-num">11 · Open Questions</div>
+  <h1>需甲方确认的事项</h1>
+  <p class="lead">以下事项会影响范围、周期与费用，请甲方给出意见。标注“优先”的事项建议在一周内确认，以免影响开户与备案进度。</p>
+
+  <table>
+    <thead><tr><th style="width:6%">#</th><th style="width:28%">事项</th><th>需要确认的内容</th><th class="c" style="width:10%">优先级</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>开户与签约主体</td><td>国际支付以哪家公司主体开户？是否已有或计划设立香港 / 美国公司？国内站以迪礼伞业还是迈科德为运营主体？</td><td class="c">优先</td></tr>
+      <tr><td>2</td><td>首发市场</td><td>是否认同“一期美国站、二期国内站”的顺序，或希望两站同时上线？</td><td class="c">优先</td></tr>
+      <tr><td>3</td><td>平台名称与域名</td><td>品牌名称、国际站与国内站域名、商标注册情况</td><td class="c">优先</td></tr>
+      <tr><td>4</td><td>物流模式</td><td>美国订单从中国直发，还是使用美国海外仓？现有合作的物流服务商？</td><td class="c">高</td></tr>
+      <tr><td>5</td><td>商品规模</td><td>上线时的商品数量（SPU / SKU）、现有资料（图片、中英文描述）是否齐全</td><td class="c">高</td></tr>
+      <tr><td>6</td><td>现有系统</td><td>是否有在用的 ERP、进销存或仓储系统需要对接</td><td class="c">高</td></tr>
+      <tr><td>7</td><td>产品认证现状</td><td>灯具、电器类产品已取得的 UL / ETL / FCC / 3C 认证情况</td><td class="c">中</td></tr>
+      <tr><td>8</td><td>多商家开放时间</td><td>预计何时开放第三方商家入驻，以及目标商家类型</td><td class="c">中</td></tr>
+      <tr><td>9</td><td>移动端形态</td><td>二期之后是否需要微信小程序、iOS / Android App</td><td class="c">中</td></tr>
+      <tr><td>10</td><td>运营团队</td><td>上线后由谁负责商品运营、客服（中英文）与广告投放</td><td class="c">中</td></tr>
+      <tr><td>11</td><td>合作条款</td><td>一期建设费、销售提成比例与计算口径、运维范围与期限，建议形成简单书面约定</td><td class="c">优先</td></tr>
+      <tr><td>12</td><td>注册字段清单</td><td>会员注册时必填与选填的资料项，以及希望据此实现的定制化服务</td><td class="c">高</td></tr>
+    </tbody>
+  </table>
+
+  <div class="takeaway">
+    <div class="takeaway-label">建议的下一步</div>
+    <ol style="margin-bottom:0">
+      <li>双方沟通确认上表事项 1–3 与 11，同时确认一期范围。</li>
+      <li>甲方启动支付渠道开户与国内站 ICP 备案准备，乙方提供材料清单与协助。</li>
+      <li>乙方根据确认结果输出一期功能清单，双方确认后进入一期需求与选型阶段。</li>
+    </ol>
+  </div>
+</section>
+
+</body>
+</html>
