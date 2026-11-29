@@ -20,8 +20,10 @@ const FALLBACK_LOCALES: Locale[] = [
 
 /**
  * Fetches available locales from the backend.
- * Falls back to FALLBACK_LOCALES if the endpoint returns 404 (locales not
- * configured on the backend yet) so the language switcher still works.
+ * Falls back to FALLBACK_LOCALES when the endpoint errors out (404, backend
+ * not reachable) or answers with no usable locale (e.g. `{ "locales": [] }`
+ * because the store has no `supported_locales` configured), so the language
+ * switcher still renders.
  */
 export const listLocales = async (): Promise<Locale[] | null> => {
   const next = {
@@ -34,6 +36,6 @@ export const listLocales = async (): Promise<Locale[] | null> => {
       next,
       cache: "force-cache",
     })
-    .then(({ locales }) => locales)
+    .then(({ locales }) => (locales?.length ? locales : FALLBACK_LOCALES))
     .catch(() => FALLBACK_LOCALES)
 }
