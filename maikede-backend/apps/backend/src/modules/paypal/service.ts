@@ -1,0 +1,348 @@
+import {
+  AbstractPaymentProvider,
+  BigNumber,
+  MedusaError,
+} from "@medusajs/framework/utils"
+import type { Logger } from "@medusajs/framework/types"
+import type {
+  AuthorizePaymentInput,
+  AuthorizePaymentOutput,
+  CapturePaymentInput,
+  CapturePaymentOutput,
+  CancelPaymentInput,
+  CancelPaymentOutput,
+  DeletePaymentInput,
+  DeletePaymentOutput,
+  GetPaymentStatusInput,
+  GetPaymentStatusOutput,
+  InitiatePaymentInput,
+  InitiatePaymentOutput,
+  ProviderWebhookPayload,
+  RefundPaymentInput,
+  RefundPaymentOutput,
+  RetrievePaymentInput,
+  RetrievePaymentOutput,
+  UpdatePaymentInput,
+  UpdatePaymentOutput,
+  WebhookActionResult,
+} from "@medusajs/framework/types"
+import { PayPalApiError, PayPalOrder, PayPalRestClient } from "./paypal-client"
+import { PayPalProviderOptions } from "./types"
+
+type InjectedDependencies = {
+  logger?: Logger
+}
+
+/**
+ * Converts a Medusa v2 minor-unit amount (e.g. 1999 cents, any BigNumberInput
+ * shape) into the decimal string PayPal REST expects (e.g. "19.99"), using
+ * exact bigint math so no floating point drifts into a payment amount.
+ */
+export function toMajorUnitString(amount: unknown): string {
+  const bn = new BigNumber(amount as never)
+  // Medusa's BigNumber keeps a bignumber.js instance internally whose raw
+  // string may be toPrecision(20) padded ("1999.00000000000000000"), so shift
+  // the decimal point with exact big-number arithmetic instead of parsing.
+  const bigNumber = bn.bigNumber
+  if (bigNumber) {
+    return bigNumber.dividedBy(100).toFixed(2)
+  }
+  return Number(bn.numeric / 100).toFixed(2)
+}
+
+/**
+ * PayPal Sandbox payment provider for Medusa v2 (backend-03).
+ *
+ * Thin wrapper over the PayPal REST Orders v2 API implementing the official
+ * Payment Module Provider interface. Design constraints (docs/tasks/phase-a/
+ * backend-03-paypal-sandbox.md, proposal §06):
+ * - never stores card numbers or PayPal account passwords; only PayPal order/
+ *   capture ids and public status data live in the payment session `data`.
+ * - credentials come exclusively from environment variables and are never
+ *   committed; without them the app boots normally and only sessions created
+ *   against this provider fail fast with a clear error.
+ * - refunds go back through the original capture (原路返回).
+ */
+export class PayPalPaymentProviderService extends AbstractPaymentProvider<PayPalProviderOptions> {
+  static identifier = "paypal"
+
+  protected logger_: Logger
+  protected options_: PayPalProviderOptions
+  protected client_: PayPalRestClient
+
+  constructor(container: InjectedDependencies, options: PayPalProviderOptions = {}) {
+    super(container as unknown as Record<string, unknown>, options)
+    this.logger_ = (container?.logger ?? console) as Logger
+    this.options_ = options ?? {}
+    this.client_ = new PayPalRestClient(this.options_)
+    if (!this.client_.hasCredentials()) {
+      this.logger_.warn(
+        "[paypal] No PAYPAL_CLIENT_ID/PAYPAL_CLIENT_SECRET configured. Provider pp_paypal_sandbox is registered, but sessions created with it fail with a clear error until credentials are set. pp_system_default is unaffected."
+      )
+    }
+  }
+
+  static validateOptions(options: PayPalProviderOptions): void {
+    // Credentials may legitimately be absent (sandbox pre-integration / CI
+    // without secrets) — only malformed values are rejected here.
+    if (
+      options.environment &&
+      options.environment !== "sandbox" &&
+      options.environment !== "live"
+    ) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `PayPal provider option environment must be "sandbox" or "live", got "${options.environment}".`
+      )
+    }
+  }
+
+  protected requireOrderId(data: Record<string, unknown> | undefined, action: string): string {
+    const orderId = data?.id as string | undefined
+    if (!orderId) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `PayPal ${action}: payment data does not contain the PayPal order id.`
+      )
+    }
+    return orderId
+  }
+
+  protected orderToData(
+    order: PayPalOrder,
+    previous?: Record<string, unknown>
+  ): Record<string, unknown> {
+    const captureId = order.purchase_units?.[0]?.payments?.captures?.[0]?.id
+    const unitAmount = order.purchase_units?.[0]?.amount
+    const approveUrl = order.links?.find((link) => link.rel === "approve")?.href
+
+    return {
+      ...(previous ?? {}),
+      id: order.id,
+      status: order.status,
+      ...(unitAmount?.value
+        ? {
+            amount: unitAmount.value,
+            currency_code: (unitAmount.currency_code ?? "").toLowerCase(),
+          }
+        : {}),
+      ...(captureId ? { capture_id: captureId } : {}),
+      ...(approveUrl ? { approve_url: approveUrl } : {}),
+    }
+  }
+
+  async initiatePayment(input: InitiatePaymentInput): Promise<InitiatePaymentOutput> {
+    const amountValue = toMajorUnitString(input.amount)
+    const currencyCode = (input.currency_code ?? "").toLowerCase()
+
+    const order = await this.client_.createOrder({
+      amount_value: amountValue,
+      currency_code: currencyCode,
+    })
+    const approveUrl = order.links?.find((link) => link.rel === "approve")?.href
+
+    return {
+      id: order.id,
+      data: {
+        id: order.id,
+        status: order.status,
+        ...(approveUrl ? { approve_url: approveUrl } : {}),
+        amount: amountValue,
+        currency_code: currencyCode,
+        environment: this.client_.environment,
+      },
+    }
+  }
+
+  async authorizePayment(input: AuthorizePaymentInput): Promise<AuthorizePaymentOutput> {
+    const previous = (input.data ?? {}) as Record<string, unknown>
+    const orderId = this.requireOrderId(previous, "authorize")
+
+    const order = await this.client_.getOrder(orderId)
+
+    if (order.status === "APPROVED") {
+      // Buyer approved the order in the redirect flow — capture it now so the
+      // funds are guaranteed, then report authorized.
+      const captured = await this.client_.captureOrder(orderId)
+      const data = this.orderToData(captured, previous)
+      const captureStatus = captured.purchase_units?.[0]?.payments?.captures?.[0]?.status
+      if (captured.status === "COMPLETED" && (!captureStatus || captureStatus === "COMPLETED")) {
+        return { status: "authorized", data }
+      }
+      return { status: "error", data }
+    }
+    if (order.status === "COMPLETED") {
+      // Captured earlier (e.g. retried completion) — idempotent authorize.
+      return { status: "authorized", data: this.orderToData(order, previous) }
+    }
+    if (order.status === "VOIDED") {
+      return { status: "canceled", data: this.orderToData(order, previous) }
+    }
+    if (
+      order.status === "CREATED" ||
+      order.status === "SAVED" ||
+      order.status === "PAYER_ACTION_REQUIRED"
+    ) {
+      // Buyer has not approved the order yet.
+      return { status: "pending", data: this.orderToData(order, previous) }
+    }
+    return { status: "error", data: this.orderToData(order, previous) }
+  }
+
+  async capturePayment(input: CapturePaymentInput): Promise<CapturePaymentOutput> {
+    const data = (input.data ?? {}) as Record<string, unknown>
+    const orderId = this.requireOrderId(data, "capture")
+
+    // Capturing already happens during authorizePayment; make admin-side
+    // captures a safe no-op once a capture id is on record.
+    if (data.capture_id && data.status === "COMPLETED") {
+      return { data }
+    }
+
+    const captured = await this.client_.captureOrder(orderId)
+    return { data: this.orderToData(captured, data) }
+  }
+
+  async refundPayment(input: RefundPaymentInput): Promise<RefundPaymentOutput> {
+    const data = (input.data ?? {}) as Record<string, unknown>
+    const captureId = data.capture_id as string | undefined
+    if (!captureId) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "PayPal refund: payment data does not contain the PayPal capture id (payment was never captured)."
+      )
+    }
+    const currencyCode = (data.currency_code as string | undefined) ?? ""
+    if (!currencyCode) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "PayPal refund: payment data does not contain the original currency code."
+      )
+    }
+
+    const refund = await this.client_.refundCapture({
+      capture_id: captureId,
+      amount_value: toMajorUnitString(input.amount),
+      currency_code: currencyCode,
+    })
+
+    const previousRefundIds = Array.isArray(data.refund_ids)
+      ? (data.refund_ids as string[])
+      : []
+    const refundIds = refund.id ? [...previousRefundIds, refund.id] : previousRefundIds
+
+    return {
+      data: {
+        ...data,
+        last_refund_id: refund.id,
+        refund_ids: refundIds,
+      },
+    }
+  }
+
+  async cancelPayment(input: CancelPaymentInput): Promise<CancelPaymentOutput> {
+    const data = (input.data ?? {}) as Record<string, unknown>
+    const orderId = this.requireOrderId(data, "cancel")
+
+    // A captured PayPal order can no longer be voided — refund instead.
+    if (data.status === "COMPLETED") {
+      return { data }
+    }
+
+    const canceled = await this.client_.cancelOrder(orderId)
+    return {
+      data: {
+        ...data,
+        status: canceled?.status ?? "VOIDED",
+      },
+    }
+  }
+
+  async retrievePayment(input: RetrievePaymentInput): Promise<RetrievePaymentOutput> {
+    const previous = (input.data ?? {}) as Record<string, unknown>
+    const orderId = this.requireOrderId(previous, "retrieve")
+    const order = await this.client_.getOrder(orderId)
+    return { data: this.orderToData(order, previous) }
+  }
+
+  async updatePayment(input: UpdatePaymentInput): Promise<UpdatePaymentOutput> {
+    const data = (input.data ?? {}) as Record<string, unknown>
+    const orderId = this.requireOrderId(data, "update")
+
+    const amountValue = toMajorUnitString(input.amount)
+    const currencyCode = (input.currency_code ?? "").toUpperCase()
+
+    const order = await this.client_.patchOrder(orderId, [
+      {
+        op: "replace",
+        path: "/purchase_units/@reference_id=='default'/amount",
+        value: { currency_code: currencyCode, value: amountValue },
+      },
+    ])
+
+    return {
+      data: this.orderToData(order, {
+        ...data,
+        amount: amountValue,
+        currency_code: currencyCode.toLowerCase(),
+      }),
+    }
+  }
+
+  async deletePayment(input: DeletePaymentInput): Promise<DeletePaymentOutput> {
+    // PayPal orders that were never approved simply expire; nothing to delete.
+    return { data: (input.data ?? {}) as Record<string, unknown> }
+  }
+
+  async getPaymentStatus(input: GetPaymentStatusInput): Promise<GetPaymentStatusOutput> {
+    const data = (input.data ?? {}) as Record<string, unknown>
+    if (!this.client_.hasCredentials()) {
+      return { status: "error" }
+    }
+    const orderId = data.id as string | undefined
+    if (!orderId) {
+      return { status: "error" }
+    }
+
+    try {
+      const order = await this.client_.getOrder(orderId)
+      switch (order.status) {
+        case "APPROVED":
+          return { status: "authorized" }
+        case "COMPLETED":
+          return { status: "captured" }
+        case "VOIDED":
+          return { status: "canceled" }
+        case "CREATED":
+        case "SAVED":
+        case "PAYER_ACTION_REQUIRED":
+          return { status: "pending" }
+        default:
+          return { status: "error" }
+      }
+    } catch (error) {
+      const message =
+        error instanceof PayPalApiError
+          ? `status ${error.status}`
+          : error instanceof Error
+            ? error.message
+            : String(error)
+      this.logger_.warn(`[paypal] getPaymentStatus failed for order ${orderId}: ${message}`)
+      return { status: "error" }
+    }
+  }
+
+  async getWebhookActionAndData(
+    _payload: ProviderWebhookPayload["payload"]
+  ): Promise<WebhookActionResult> {
+    // backend-03 pre-integration: PayPal webhooks (CHECKOUT.ORDER.APPROVED,
+    // PAYMENT.CAPTURE.*) carry no Medusa session id, so correlating them to
+    // payment sessions needs a custom_id <-> session mapping pass that is
+    // deferred until the real Sandbox credentials arrive (see README
+    // checklist). Admin-side capture/refund plus the redirect-approval flow
+    // cover the Phase A validation points without webhooks.
+    return { action: "not_supported" }
+  }
+}
+
+export default PayPalPaymentProviderService

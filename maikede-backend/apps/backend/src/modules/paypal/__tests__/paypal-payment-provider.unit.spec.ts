@@ -1,0 +1,582 @@
+import { PayPalPaymentProviderService, toMajorUnitString } from "../service"
+import type { PayPalProviderOptions } from "../types"
+
+type MockRoute = {
+  name: string
+  match: (url: string, init: RequestInit) => boolean
+  reply: (
+    url: string,
+    init: RequestInit
+  ) => { status?: number; body?: unknown } | Promise<{ status?: number; body?: unknown }>
+}
+
+type RecordedCall = {
+  url: string
+  method: string
+  headers: Record<string, string>
+  body?: string
+}
+
+function createMockFetch(routes: MockRoute[]) {
+  const calls: RecordedCall[] = []
+
+  const fetchImpl = (async (input: any, init: any = {}) => {
+    const url = typeof input === "string" ? input : String(input?.url ?? input)
+    const headers: Record<string, string> = {}
+    const rawHeaders = init?.headers ?? {}
+    if (typeof rawHeaders.forEach === "function") {
+      rawHeaders.forEach((value: string, key: string) => {
+        headers[key.toLowerCase()] = value
+      })
+    } else {
+      Object.entries(rawHeaders).forEach(([key, value]) => {
+        headers[key.toLowerCase()] = String(value)
+      })
+    }
+    calls.push({
+      url,
+      method: (init?.method ?? "GET").toUpperCase(),
+      headers,
+      body: init?.body as string | undefined,
+    })
+
+    const route = routes.find((candidate) => candidate.match(url, init))
+    if (!route) {
+      return new Response(
+        JSON.stringify({ name: "NO_ROUTE", message: `No mock route for ${url}` }),
+        { status: 599, headers: { "Content-Type": "application/json" } }
+      )
+    }
+
+    const { status = 200, body = null } = await route.reply(url, init)
+    const responseBody =
+      body === null || body === undefined
+        ? null
+        : typeof body === "string"
+          ? body
+          : JSON.stringify(body)
+    return new Response(responseBody, {
+      status,
+      headers: { "Content-Type": "application/json" },
+    })
+  }) as unknown as typeof fetch
+
+  return { fetchImpl, calls }
+}
+
+const SANDBOX = "https://api-m.sandbox.paypal.com"
+const LIVE = "https://api-m.paypal.com"
+
+const tokenRoute: MockRoute = {
+  name: "token",
+  match: (url) => url.endsWith("/v1/oauth2/token"),
+  reply: () => ({ body: { access_token: "test-token", expires_in: 3600 } }),
+}
+
+function createService(routes: MockRoute[], options: Partial<PayPalProviderOptions> = {}) {
+  const { fetchImpl, calls } = createMockFetch(routes)
+  const logger = {
+    warn: jest.fn(),
+    info: jest.fn(),
+    error: jest.fn(),
+    debug: jest.fn(),
+  }
+
+  const service = new PayPalPaymentProviderService(
+    { logger } as never,
+    {
+      client_id: "test-client-id",
+      client_secret: "test-client-secret",
+      environment: "sandbox",
+      fetch_impl: fetchImpl,
+      ...options,
+    }
+  )
+
+  return { service, calls, logger }
+}
+
+function jsonBody(call: RecordedCall | undefined) {
+  return call?.body ? JSON.parse(call.body) : undefined
+}
+
+function completedOrder(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "ORDER-1",
+    status: "COMPLETED",
+    purchase_units: [
+      {
+        amount: { currency_code: "USD", value: "19.99" },
+        payments: { captures: [{ id: "CAPTURE-1", status: "COMPLETED" }] },
+      },
+    ],
+    ...overrides,
+  }
+}
+
+describe("toMajorUnitString", () => {
+  it.each([
+    [1999, "19.99"],
+    [1050, "10.50"],
+    ["999", "9.99"],
+    [5, "0.05"],
+    [100, "1.00"],
+    [0, "0.00"],
+  ])("converts minor units %p to %p", (input, expected) => {
+    expect(toMajorUnitString(input)).toBe(expected)
+  })
+
+  it("accepts raw value objects", () => {
+    expect(toMajorUnitString({ value: "1999" })).toBe("19.99")
+  })
+
+  it("accepts Medusa BigNumberRawValue shapes with precision", () => {
+    expect(toMajorUnitString({ value: "1999.00000000000000000", precision: 20 })).toBe("19.99")
+    expect(toMajorUnitString({ value: "1999", precision: 0 })).toBe("19.99")
+  })
+})
+
+describe("PayPalPaymentProviderService", () => {
+  it("uses the paypal identifier so the provider is registered as pp_paypal_sandbox", () => {
+    expect(PayPalPaymentProviderService.identifier).toBe("paypal")
+  })
+
+  describe("options", () => {
+    it("accepts sandbox and live environments and absent credentials", () => {
+      expect(() => PayPalPaymentProviderService.validateOptions({})).not.toThrow()
+      expect(() =>
+        PayPalPaymentProviderService.validateOptions({ environment: "sandbox" })
+      ).not.toThrow()
+      expect(() =>
+        PayPalPaymentProviderService.validateOptions({ environment: "live" })
+      ).not.toThrow()
+    })
+
+    it("rejects unknown environments", () => {
+      expect(() =>
+        PayPalPaymentProviderService.validateOptions({ environment: "production" })
+      ).toThrow(/sandbox.*live/)
+    })
+
+    it("warns but does not throw when credentials are missing", () => {
+      const { logger } = createService([], { client_id: undefined, client_secret: undefined })
+      expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining("PAYPAL_CLIENT_ID"))
+    })
+  })
+
+  describe("initiatePayment", () => {
+    it("creates a PayPal order and returns the session data", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "create-order",
+          match: (url, init) =>
+            url === `${SANDBOX}/v2/checkout/orders` && init.method === "POST",
+          reply: () => ({
+            body: {
+              id: "ORDER-1",
+              status: "CREATED",
+              links: [
+                { rel: "self", href: `${SANDBOX}/v2/checkout/orders/ORDER-1` },
+                {
+                  rel: "approve",
+                  href: "https://www.sandbox.paypal.com/checkoutnow?token=ORDER-1",
+                },
+              ],
+            },
+          }),
+        },
+      ])
+
+      const result = await service.initiatePayment({
+        amount: 1999 as never,
+        currency_code: "usd",
+      } as never)
+
+      expect(result).toEqual({
+        id: "ORDER-1",
+        data: {
+          id: "ORDER-1",
+          status: "CREATED",
+          approve_url: "https://www.sandbox.paypal.com/checkoutnow?token=ORDER-1",
+          amount: "19.99",
+          currency_code: "usd",
+          environment: "sandbox",
+        },
+      })
+
+      const tokenCall = calls.find((call) => call.url === `${SANDBOX}/v1/oauth2/token`)
+      expect(tokenCall?.method).toBe("POST")
+      expect(tokenCall?.headers.authorization).toBe(
+        `Basic ${Buffer.from("test-client-id:test-client-secret").toString("base64")}`
+      )
+      expect(tokenCall?.body).toBe("grant_type=client_credentials")
+
+      const orderCall = calls.find((call) => call.url === `${SANDBOX}/v2/checkout/orders`)
+      expect(orderCall?.method).toBe("POST")
+      expect(orderCall?.headers.authorization).toBe("Bearer test-token")
+
+      const body = jsonBody(orderCall)
+      expect(body.intent).toBe("CAPTURE")
+      expect(body.purchase_units[0].amount).toEqual({ currency_code: "USD", value: "19.99" })
+    })
+
+    it("reuses the cached OAuth token across API calls", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "create-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders`,
+          reply: () => ({ body: { id: "ORDER-1", status: "CREATED", links: [] } }),
+        },
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: { id: "ORDER-1", status: "CREATED" } }),
+        },
+      ])
+
+      await service.initiatePayment({ amount: 100 as never, currency_code: "usd" } as never)
+      await service.getPaymentStatus({ data: { id: "ORDER-1" } } as never)
+
+      expect(calls.filter((call) => call.url === `${SANDBOX}/v1/oauth2/token`)).toHaveLength(1)
+    })
+
+    it("fails fast without credentials and never calls PayPal", async () => {
+      const { service, calls } = createService([], {
+        client_id: undefined,
+        client_secret: undefined,
+      })
+
+      await expect(
+        service.initiatePayment({ amount: 1999 as never, currency_code: "usd" } as never)
+      ).rejects.toThrow(/not configured/i)
+      expect(calls).toHaveLength(0)
+    })
+
+    it("surfaces PayPal API errors", async () => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "create-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders`,
+          reply: () => ({ status: 422, body: { name: "UNPROCESSABLE_ENTITY" } }),
+        },
+      ])
+
+      await expect(
+        service.initiatePayment({ amount: 1999 as never, currency_code: "usd" } as never)
+      ).rejects.toThrow(/failed with status 422/)
+    })
+
+    it("targets the live API when PAYPAL_ENVIRONMENT=live", async () => {
+      const { service, calls } = createService(
+        [
+          {
+            name: "token",
+            match: (url) => url === `${LIVE}/v1/oauth2/token`,
+            reply: () => ({ body: { access_token: "live-token", expires_in: 3600 } }),
+          },
+          {
+            name: "create-order",
+            match: (url) => url === `${LIVE}/v2/checkout/orders`,
+            reply: () => ({ body: { id: "ORDER-LIVE", status: "CREATED", links: [] } }),
+          },
+        ],
+        { environment: "live" }
+      )
+
+      const result = await service.initiatePayment({
+        amount: 1999 as never,
+        currency_code: "usd",
+      } as never)
+
+      expect(result.data?.environment).toBe("live")
+      expect(calls[0].url.startsWith(LIVE)).toBe(true)
+    })
+  })
+
+  describe("authorizePayment", () => {
+    it("captures an APPROVED order and reports authorized", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: { id: "ORDER-1", status: "APPROVED" } }),
+        },
+        {
+          name: "capture-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1/capture`,
+          reply: () => ({ body: completedOrder() }),
+        },
+      ])
+
+      const result = await service.authorizePayment({
+        data: { id: "ORDER-1", amount: "19.99", currency_code: "usd" },
+      } as never)
+
+      expect(result.status).toBe("authorized")
+      expect(result.data).toEqual(
+        expect.objectContaining({
+          id: "ORDER-1",
+          status: "COMPLETED",
+          capture_id: "CAPTURE-1",
+          amount: "19.99",
+          currency_code: "usd",
+        })
+      )
+      expect(
+        calls.some((call) => call.url === `${SANDBOX}/v2/checkout/orders/ORDER-1/capture`)
+      ).toBe(true)
+    })
+
+    it("does not capture twice when the order is already COMPLETED", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: completedOrder() }),
+        },
+      ])
+
+      const result = await service.authorizePayment({ data: { id: "ORDER-1" } } as never)
+
+      expect(result.status).toBe("authorized")
+      expect(result.data?.capture_id).toBe("CAPTURE-1")
+      expect(calls.some((call) => call.url.endsWith("/capture"))).toBe(false)
+    })
+
+    it("reports pending while the buyer has not approved", async () => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: { id: "ORDER-1", status: "CREATED" } }),
+        },
+      ])
+
+      const result = await service.authorizePayment({ data: { id: "ORDER-1" } } as never)
+      expect(result.status).toBe("pending")
+    })
+
+    it("reports canceled for VOIDED orders", async () => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: { id: "ORDER-1", status: "VOIDED" } }),
+        },
+      ])
+
+      const result = await service.authorizePayment({ data: { id: "ORDER-1" } } as never)
+      expect(result.status).toBe("canceled")
+    })
+
+    it("rejects payment data without an order id", async () => {
+      const { service } = createService([])
+      await expect(service.authorizePayment({ data: {} } as never)).rejects.toThrow(
+        /order id/
+      )
+    })
+  })
+
+  describe("capturePayment", () => {
+    it("is idempotent once a capture id is recorded", async () => {
+      const { service, calls } = createService([])
+      const data = { id: "ORDER-1", status: "COMPLETED", capture_id: "CAPTURE-1" }
+
+      const result = await service.capturePayment({ data } as never)
+
+      expect(result.data).toEqual(data)
+      expect(calls).toHaveLength(0)
+    })
+
+    it("captures a pending order", async () => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "capture-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1/capture`,
+          reply: () => ({ body: completedOrder() }),
+        },
+      ])
+
+      const result = await service.capturePayment({ data: { id: "ORDER-1" } } as never)
+      expect(result.data?.status).toBe("COMPLETED")
+      expect(result.data?.capture_id).toBe("CAPTURE-1")
+    })
+  })
+
+  describe("refundPayment", () => {
+    it("refunds the original capture with the requested amount", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "refund",
+          match: (url) => url === `${SANDBOX}/v2/payments/captures/CAPTURE-1/refund`,
+          reply: () => ({ status: 201, body: { id: "REFUND-1", status: "COMPLETED" } }),
+        },
+      ])
+
+      const result = await service.refundPayment({
+        data: { id: "ORDER-1", capture_id: "CAPTURE-1", currency_code: "usd" },
+        amount: 500 as never,
+      } as never)
+
+      const refundCall = calls.find((call) => call.url.endsWith("/refund"))
+      expect(jsonBody(refundCall)).toEqual({
+        amount: { currency_code: "USD", value: "5.00" },
+      })
+      expect(result.data?.last_refund_id).toBe("REFUND-1")
+      expect(result.data?.refund_ids).toEqual(["REFUND-1"])
+    })
+
+    it("refuses to refund an uncaptured payment", async () => {
+      const { service } = createService([])
+      await expect(
+        service.refundPayment({ data: { id: "ORDER-1" }, amount: 500 as never } as never)
+      ).rejects.toThrow(/capture id/)
+    })
+  })
+
+  describe("cancelPayment", () => {
+    it("voids an un-captured order", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "cancel-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1/cancel`,
+          reply: () => ({ status: 204, body: null }),
+        },
+      ])
+
+      const result = await service.cancelPayment({
+        data: { id: "ORDER-1", status: "CREATED" },
+      } as never)
+
+      expect(result.data?.status).toBe("VOIDED")
+      expect(calls.some((call) => call.url.endsWith("/cancel"))).toBe(true)
+    })
+
+    it("never voids a captured order", async () => {
+      const { service, calls } = createService([])
+      const data = { id: "ORDER-1", status: "COMPLETED" }
+
+      const result = await service.cancelPayment({ data } as never)
+
+      expect(result.data).toEqual(data)
+      expect(calls).toHaveLength(0)
+    })
+  })
+
+  describe("getPaymentStatus", () => {
+    it.each([
+      ["APPROVED", "authorized"],
+      ["COMPLETED", "captured"],
+      ["VOIDED", "canceled"],
+      ["CREATED", "pending"],
+      ["PAYER_ACTION_REQUIRED", "pending"],
+      ["SOMETHING_NEW", "error"],
+    ])("maps PayPal status %p to %p", async (paypalStatus, expected) => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: { id: "ORDER-1", status: paypalStatus } }),
+        },
+      ])
+
+      const result = await service.getPaymentStatus({ data: { id: "ORDER-1" } } as never)
+      expect(result.status).toBe(expected)
+    })
+
+    it("returns error without credentials and without calling PayPal", async () => {
+      const { service, calls } = createService([], {
+        client_id: undefined,
+        client_secret: undefined,
+      })
+
+      const result = await service.getPaymentStatus({ data: { id: "ORDER-1" } } as never)
+      expect(result.status).toBe("error")
+      expect(calls).toHaveLength(0)
+    })
+
+    it("returns error when PayPal answers with an API error", async () => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ status: 500, body: { message: "boom" } }),
+        },
+      ])
+
+      const result = await service.getPaymentStatus({ data: { id: "ORDER-1" } } as never)
+      expect(result.status).toBe("error")
+    })
+  })
+
+  describe("updatePayment / retrievePayment / deletePayment", () => {
+    it("patches the order amount", async () => {
+      const { service, calls } = createService([
+        tokenRoute,
+        {
+          name: "patch-order",
+          match: (url, init) =>
+            url === `${SANDBOX}/v2/checkout/orders/ORDER-1` && init.method === "PATCH",
+          reply: () => ({ body: { id: "ORDER-1", status: "CREATED" } }),
+        },
+      ])
+
+      await service.updatePayment({
+        data: { id: "ORDER-1" },
+        amount: 1234 as never,
+        currency_code: "usd",
+      } as never)
+
+      const patchCall = calls.find((call) => call.method === "PATCH")
+      expect(jsonBody(patchCall)).toEqual([
+        {
+          op: "replace",
+          path: "/purchase_units/@reference_id=='default'/amount",
+          value: { currency_code: "USD", value: "12.34" },
+        },
+      ])
+    })
+
+    it("retrieves the current order data", async () => {
+      const { service } = createService([
+        tokenRoute,
+        {
+          name: "get-order",
+          match: (url) => url === `${SANDBOX}/v2/checkout/orders/ORDER-1`,
+          reply: () => ({ body: completedOrder() }),
+        },
+      ])
+
+      const result = await service.retrievePayment({ data: { id: "ORDER-1" } } as never)
+      expect(result.data?.status).toBe("COMPLETED")
+    })
+
+    it("keeps session data on delete", async () => {
+      const { service, calls } = createService([])
+      const data = { id: "ORDER-1", status: "CREATED" }
+
+      const result = await service.deletePayment({ data } as never)
+
+      expect(result.data).toEqual(data)
+      expect(calls).toHaveLength(0)
+    })
+
+    it("reports webhooks as not supported until the real Sandbox phase", async () => {
+      const { service } = createService([])
+      const result = await service.getWebhookActionAndData({} as never)
+      expect(result.action).toBe("not_supported")
+    })
+  })
+})

@@ -17,9 +17,9 @@
     "start": "medusa start",
     "dev": "medusa develop",
     "lint": "medusa lint",
-    "test:integration:http": "TEST_TYPE=integration:http NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
-    "test:integration:modules": "TEST_TYPE=integration:modules NODE_OPTIONS=--experimental-vm-modules jest --silent=false --runInBand --forceExit",
-    "test:unit": "TEST_TYPE=unit NODE_OPTIONS=--experimental-vm-modules jest --silent --runInBand --forceExit"
+    "test:integration:http": "node ./scripts/run-jest-tests.js integration:http",
+    "test:integration:modules": "node ./scripts/run-jest-tests.js integration:modules",
+    "test:unit": "node ./scripts/run-jest-tests.js unit"
   },
   "dependencies": {
     "@medusajs/admin-sdk": "2.23.1",
