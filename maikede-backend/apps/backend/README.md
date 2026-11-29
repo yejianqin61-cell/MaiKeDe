@@ -97,17 +97,85 @@ npm run test:integration:http    # Store API cart → payment session → order 
 
 ## Admin dashboard (local dev login)
 
-The Medusa Admin is served by the same backend at http://localhost:9100/app. Create (or reuse)
-a **local development only** admin user — never reuse these values anywhere real:
+The Medusa Admin is served by the same backend at http://localhost:9100/app, and the admin
+user lives in **the database that backend connects to** — `DATABASE_URL` in
+`apps/backend/.env` (local dev: `postgres://…@127.0.0.1:55435/medusa_maikede`). A user
+created against a different database, or before the dev database was recreated, is simply
+not in this one.
+
+### 1. Create the local dev admin
 
 ```bash
-cd apps/backend
+cd apps/backend          # the CLI reads apps/backend/.env, so run it from this folder
 npx medusa user -e dev-admin@maikede.local -p MaikedeDev2026!
 ```
 
-Then open http://localhost:9100/app and sign in with `dev-admin@maikede.local` /
-`MaikedeDev2026!` to inspect orders, payment sessions, captures and refunds during Phase A
-acceptance (e.g. the orders created by `@maikede-test`'s end-to-end run).
+A first run prints `User created successfully.` These credentials are **local development
+only** — never reuse them anywhere real.
+
+The command only creates. Running it again for an existing email fails with
+`User with email: dev-admin@maikede.local, already exists.` and does **not** change the
+password of that account.
+
+### 2. Verify the account before you rely on it
+
+Sign-in is an ordinary API call, so it can be checked without opening the dashboard:
+
+```bash
+curl -s -X POST http://localhost:9100/auth/user/emailpass \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"dev-admin@maikede.local","password":"MaikedeDev2026!"}'
+```
+
+- HTTP 200 and `{"token":"…"}` → this database has the account with exactly this password.
+  Confirm it is a usable admin user:
+
+```bash
+curl -s -o /dev/null -w '%{http_code}\n' http://localhost:9100/admin/users/me \
+  -H "Authorization: Bearer <token from the previous call>"      # expect: 200
+```
+
+- HTTP 401 `{"type":"unauthorized","message":"Invalid email or password"}` → either no user
+  with that email in this database, or a different password. Do not document, hand out or
+  sign in with the account until this call returns a token; use step 3.
+
+Only after step 2 passes, open http://localhost:9100/app and sign in with
+`dev-admin@maikede.local` / `MaikedeDev2026!` (Admin → Orders, Settings → Users).
+
+### 3. Reset a password you no longer know (local dev only)
+
+`npx medusa user` cannot change an existing password. To get back to a known one, remove the
+dev user and re-run step 1. The user row, its `emailpass` credential and the auth identity
+are three linked rows; delete them together against the same `DATABASE_URL` (`psql` is not
+installed on this machine by default — use any Postgres client such as pgAdmin, DBeaver or
+TablePlus pointed at `127.0.0.1:55435`, or a one-off `node` script with the repo's `pg`):
+
+```sql
+BEGIN;
+CREATE TEMP TABLE _reset_target ON COMMIT DROP AS
+  SELECT u.id AS user_id, p.auth_identity_id AS auth_id
+  FROM "user" u
+  LEFT JOIN provider_identity p ON p.entity_id = u.email
+  WHERE u.email = 'dev-admin@maikede.local';
+DELETE FROM user_rbac_role    WHERE user_id          IN (SELECT user_id FROM _reset_target);
+DELETE FROM "user"            WHERE id               IN (SELECT user_id FROM _reset_target);
+DELETE FROM provider_identity WHERE auth_identity_id IN (SELECT auth_id FROM _reset_target);
+DELETE FROM auth_identity     WHERE id               IN (SELECT auth_id FROM _reset_target);
+COMMIT;
+```
+
+Then repeat step 1 (`User created successfully.`) and step 2 (expect a token). If you already
+have a working admin, the same reset can be done from the dashboard instead — Settings →
+Users → open the user → delete — and then step 1 again.
+
+**Checked on this machine, 2026-11-30** (Medusa 2.23.1, database `medusa_maikede` on
+`127.0.0.1:55435`): step 1 printed `User created successfully.`; step 2 returned HTTP 200
+with a token and `/admin/users/me` returned 200; the step 3 SQL removed the `user`,
+`provider_identity` and `auth_identity` rows of a scratch account and its sign-in then
+returned 401; the same delete on `dev-admin@maikede.local` followed by step 1 re-created the
+account and step 2 then returned 200. Before that reset, `dev-admin@maikede.local` did
+**not** sign in (401 `Invalid email or password`) although a row for it existed — it had been
+created earlier with a different password, which is exactly the state step 2 catches.
 
 ## PayPal Sandbox payment provider (backend-03)
 
