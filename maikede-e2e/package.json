@@ -1,0 +1,16 @@
+{
+  "name": "maikede-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phase A end-to-end acceptance tests (Playwright) for the maikede storefront + Medusa backend",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}
