@@ -32,6 +32,34 @@
   </a>
 </p>
 
+## Store API configuration (Phase A)
+
+The storefront talks to this backend's Store API (`/store/*`) using a publishable API key, which is linked to a sales channel. Local dev values, seeded by `src/migration-scripts/initial-data-seed.ts` and `src/migration-scripts/us-region-store-api.ts`:
+
+| Setting | Value |
+| --- | --- |
+| Sales channel | `Default Sales Channel` |
+| Publishable API key | `Default Publishable API Key` — send as the `x-publishable-api-key` header on every Store API request |
+| Regions | `Europe` (eur) and `United States` (usd) — pass the right `region_id` to `POST /store/carts` |
+
+Look up the current key's token and region IDs (they are generated per-database, so don't hardcode them in frontend code):
+
+```bash
+curl -s http://localhost:9100/admin/api-keys?type=publishable -H "Authorization: Bearer $ADMIN_TOKEN"
+curl -s http://localhost:9100/admin/regions -H "Authorization: Bearer $ADMIN_TOKEN"
+```
+
+Store API checkout flow, exercised end-to-end in `integration-tests/http/store-cart-checkout.spec.ts` and manually via curl:
+
+1. `POST /store/carts` with `region_id` → cart
+2. `POST /store/carts/:id/line-items` with `variant_id` + `quantity`
+3. `POST /store/carts/:id` with `email` + `shipping_address`
+4. `GET /store/shipping-options?cart_id=:id`, then `POST /store/carts/:id/shipping-methods` with `option_id`
+5. `POST /store/payment-collections` with `cart_id`, then `POST /store/payment-collections/:id/payment-sessions` with `provider_id: "pp_system_default"`
+6. `POST /store/carts/:id/complete` → order
+
+Every request above needs the `x-publishable-api-key` header.
+
 ## Compatibility
 
 This starter is compatible with versions >= 2 of `@medusajs/medusa`. 
