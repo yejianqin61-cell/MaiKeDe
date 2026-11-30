@@ -66,6 +66,8 @@ npm exec -- medusa exec ./src/scripts/b2-csv-import-export.ts
 
 不填就留空字符串或整键省略；不要放换行。
 
+**这些字段现在参与上架校验（R-6）**：类目 `metadata.required_certifications` 里列出要求后，商品缺少 `certification_type` / `certification_number`（规则要求附件时还要 `certification_file_url`）就无法从 `draft` 变成 `published`，后台会返回带类目路径和缺失字段的 `[publication-blocked]` 报错。规则写法、报错文案与实跑证据见 [认证上架校验](certification-publish-gate.md)。
+
 ## Excel 填写注意
 
 - 第一张工作表，或用含 `Product Handle` 表头的那一张；表头上方可以有标题行，解码时会自动定位表头。
@@ -75,4 +77,4 @@ npm exec -- medusa exec ./src/scripts/b2-csv-import-export.ts
 
 ## 本模板还没覆盖的校验
 
-模板给出了必填与格式规则，但当前脚本只对 fixture 做断言（2 个商品、4 个 SKU、两级类目、双语 metadata、重复导入 0 新增）；没有逐行校验 handle/SKU 唯一性、必填缺失或列名拼写。列名写错时原生解析会报缺 `Product Handle` 之类的错误，不会静默跳过。
+模板给出了必填与格式规则，但当前脚本只对 fixture 做断言（2 个商品、4 个 SKU、两级类目、双语 metadata、重复导入 0 新增）；没有逐行校验 handle/SKU 唯一性、必填缺失或列名拼写。列名写错时原生解析会报缺 `Product Handle` 之类的错误，不会静默跳过。 批量导入时 `Product Status` 写 `published` 的商品同样要过上架校验，缺认证会让整批导入报错。
