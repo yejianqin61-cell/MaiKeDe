@@ -1,7 +1,7 @@
 # B2 / R-6 认证字段与"必填认证"上架校验
 
 > **更新 2026-12-01**：复验发现的"混合备选认证附件误拦"已修复，编号清空、类目移入回滚与原生导入入口已有实测结论，见
-> [r6-mixed-alternatives-fix.md](r6-mixed-alternatives-fix.md)。本记录第 3–4 节描述的是首次提交 `9768646` 时的状态；第 4 节里"后台未点验""原生导入未单独跑"已被该修复记录的实跑补上。
+> [r6-mixed-alternatives-fix.md](r6-mixed-alternatives-fix.md)。测试侧 2026-12-01 01:05 的独立复验 28/28 通过，见 [r6-recheck-2026-12-01.md](r6-recheck-2026-12-01.md)。本记录第 3–4 节描述的是首次提交 `9768646` 时的状态；第 4 节里"后台未点验""原生导入未单独跑"已被该修复记录的实跑补上。
 
 2026-11-30，新加坡时间。提交：见本记录所在 commit（`feat(catalog): block publishing products that miss required certifications`）。
 依据：`docs/plan.md` R-6 / Phase B2、`docs/tasks/phase-b2/attribute-template.md` 的认证预留字段。全部在本地开发库、虚构样例上验证，未接触生产数据、Phase A 商品或 B1 验收文件。
@@ -47,7 +47,7 @@
 | 管理后台商品列表批量操作 | `batchProductsWorkflow` → 上面两条 | 00-run 第 13 条 |
 | 新建商品 | `createProductsWorkflow` | 00-run 第 9 条 |
 | CSV / Excel 批量导入（R-3 脚本） | `parseProductCsvStep` 解析后 `batchProductsWorkflow` → 上面两条 | — |
-| Medusa 原生商品导入 `/admin/products/import` | 202 受理 → 后台分块 `batchProductsWorkflow` → 上面两条 | 2026-12-01：published 行被拦且不落库、draft 行正常创建（`evidence/b2r6fix/02-admin-api-run.json` D1–D5） |
+| Medusa 原生商品导入 `/admin/products/import` | 202 受理 → 后台分块 `batchProductsWorkflow` → 上面两条 | 2026-12-01：published 行被拦且不落库、draft 行正常创建（`evidence/b2r6fix/02-admin-api-run.json` D1–D5）；测试侧独立复验 28/28，含导入 CSV 的 metadata 必须是合法 JSON（`evidence/b2r6r/`） |
 
 判定逻辑是纯函数 `src/lib/certification-gate.ts`（不写库），钩子只负责查库、合并工作流载荷与库内实值后调用它。不满足时抛 `MedusaError`（`invalid_data`，HTTP 400），工作流的写入步骤回滚，商品保持原状态，后台显示：
 
