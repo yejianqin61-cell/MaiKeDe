@@ -1,0 +1,32 @@
+﻿Independent runs of the delivered script on test-authored data (dev database)
+
+A. plain CSV fixture - fixtures/b2x-kite-lantern.csv
+   2 products x M/L = 4 rows; bilingual metadata in "Product Metadata";
+   categories {{category:Workwear}} (parent) and {{category:Jackets}} (child);
+   SKUs MKD-B2X-KJT-M/L, MKD-B2X-OVS-M/L; prices 48.50 / 32.00 USD.
+
+B. the workbook fixtures/b2x-fresh.xlsx
+   2 products x M/L = 4 rows; SKUs MKD-B2X-EMB-M/L, MKD-B2X-SLT-M/L; 41.00 / 27.25 USD.
+   B1 = the workbook handed over unchanged (see 03-xlsx-direct-run.txt, EXITCODE=1).
+   B2 = the same cells decoded to CSV (fixtures/b2x-fresh.converted.csv) - exit 0.
+   B3 = B2 repeated in a brand-new process - exit 0, nothing created.
+
+commands (working directory maikede-backend/apps/backend):
+  $env:B2_CSV_FILE   = "<abs path of the .csv>"
+  $env:B2_CSV_EXPORT = "<abs path of the export to write>"
+  npm exec -- medusa exec ./src/scripts/b2-csv-import-export.ts
+
+--- A: CSV fixture, run 1 (first import creates, then re-import in the same run) ---
+info:    B2 import: {"source":"xlsx-accept-products.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]}
+info:    B2 import: {"source":"xlsx-accept-products.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-kite-jacket","maikede-b2x-lantern-overshirt"]}
+B2_SUMMARY {"csv":"C:\\Users\\USER\\Desktop\\MaikeDe\\.agent-tmp\\b2xlsx\\xlsx-accept-products.csv","export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.agent-tmp\\b2xlsx\\export-from-csv.csv","handles":["maikede-b2x-kite-jacket","maikede-b2x-lantern-overshirt"],"firstRun":{"source":"xlsx-accept-products.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]},"secondRun":{"source":"xlsx-accept-products.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-kite-jacket","maikede-b2x-lantern-overshirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2X-KJT-L","MKD-B2X-KJT-M","MKD-B2X-OVS-L","MKD-B2X-OVS-M"],"exportedRows":4}
+
+--- B2: workbook cells decoded to CSV, first import ---
+info:    B2 import: {"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]}
+info:    B2 import: {"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"]}
+B2_SUMMARY {"csv":"C:\\Users\\USER\\Desktop\\MaikeDe\\.agent-tmp\\b2xlsx\\xlsx-fresh-products.converted.csv","export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.agent-tmp\\b2xlsx\\export-from-xlsx-fresh.csv","handles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"],"firstRun":{"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]},"secondRun":{"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2X-EMB-L","MKD-B2X-EMB-M","MKD-B2X-SLT-L","MKD-B2X-SLT-M"],"exportedRows":4}
+
+--- B3: identical CSV, brand-new process ---
+info:    B2 import: {"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"]}
+info:    B2 import: {"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"]}
+B2_SUMMARY {"csv":"C:\\Users\\USER\\Desktop\\MaikeDe\\.agent-tmp\\b2xlsx\\xlsx-fresh-products.converted.csv","export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.agent-tmp\\b2xlsx\\export-from-xlsx-fresh-2.csv","handles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"],"firstRun":{"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"]},"secondRun":{"source":"xlsx-fresh-products.converted.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2x-ember-coat","maikede-b2x-slate-shirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2X-EMB-L","MKD-B2X-EMB-M","MKD-B2X-SLT-L","MKD-B2X-SLT-M"],"exportedRows":4}

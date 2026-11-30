@@ -1,0 +1,16 @@
+﻿Root cause probe: what the native parser sees
+
+tools/parse-probe.cjs calls the same converter the import pipeline uses
+(@medusajs/core-flows/dist/product/utils/csvtojson -> json-2-csv csv2json) on the
+raw bytes of both files. Command (from maikede-backend/apps/backend):
+  node .\.b2xlsx-accept\parse-probe.cjs
+
+B2X_PARSE_PROBE {"xlsx":{"file":"xlsx-fresh-products.xlsx","bytes":5527,"first4BytesHex":"504b0304","isZipContainer":true,"parsedRows":21,"firstRowKeyCount":1,"firstRowHasProductHandle":false,"firstRowKeySample":["PK<U+3><U+4><U+14><U+0><U+0><U+0><U+8><U+0>V<U+FFFD>~]F<U+FFFD>MH<U+FFFD><U+0><U+0><U+0><U+FFFD><U+0><U+0><U+0><U+10><U+0><U+0><U+0>docProps/app"],"error":null},"csv_utf8_bom":{"file":"xlsx-accept-products.csv","bytes":2022,"first4BytesHex":"efbbbf50","isZipContainer":false,"parsedRows":4,"firstRowKeyCount":12,"firstRowHasProductHandle":true,"firstRowKeySample":["<U+FEFF>Product Handle","Product Title","Product Description"],"error":null}}
+
+reading:
+  .xlsx starts with 50 4b 03 04 (PK zip container). The CSV reader turns it into 21
+  garbage rows whose columns are zip/XML fragments, not "Product Handle", so the
+  pipeline finds no handle and raises invalid_data. Categories, SKUs and metadata
+  are never reached.
+  The identical data stored as CSV parses into 4 rows with all 12 expected columns,
+  so the difference is the file container, not the content.

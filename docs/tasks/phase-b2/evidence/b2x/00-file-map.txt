@@ -1,0 +1,16 @@
+﻿File map for this evidence set
+
+The run logs below keep the file names used on the test machine; the committed
+fixtures are the same bytes under neutral names:
+
+  run log name                              committed file
+  xlsx-accept-products.csv            ->    fixtures/b2x-kite-lantern.csv
+  xlsx-fresh-products.xlsx            ->    fixtures/b2x-fresh.xlsx
+  xlsx-fresh-products.converted.csv   ->    fixtures/b2x-fresh.converted.csv
+  export-from-csv.csv                 ->    05b-export-from-csv.csv
+
+Commands quoted in the logs used absolute paths under
+C:\Users\USER\Desktop\MaikeDe\.agent-tmp\b2xlsx\ (untracked scratch, kept).
+Verification tools: tools/parse-probe.cjs, tools/check-roundtrip.cjs,
+tools/check-b2x-db.ts (copy of the scripts actually run from
+maikede-backend/apps/backend/.b2xlsx-accept/).

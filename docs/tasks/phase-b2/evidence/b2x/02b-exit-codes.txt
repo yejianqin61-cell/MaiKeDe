@@ -1,0 +1,8 @@
+﻿Recorded process exit codes (all runs in this acceptance)
+
+A  CSV fixture, first + repeated import        EXITCODE=0
+B1 the .xlsx file handed in unchanged          EXITCODE=1   <- gap
+B2 workbook cells decoded to CSV               EXITCODE=0
+B3 same CSV, brand-new process                 EXITCODE=0
+C  read-only DB probe (query graph)            EXITCODE=0
+D  read-only round-trip check                  EXITCODE=0   (failures=[])

@@ -1,0 +1,22 @@
+﻿GAP: .xlsx handed to the delivered import path unchanged
+
+workbook: fixtures/b2x-fresh.xlsx  (openpyxl, 2 products x M/L = 4 rows,
+  bilingual metadata JSON in "Product Metadata", categories Workwear > Jackets,
+  SKUs MKD-B2X-EMB-M/L and MKD-B2X-SLT-M/L, prices 41.00 / 27.25 USD)
+
+command (from maikede-backend/apps/backend):
+  $env:B2_CSV_FILE  = "C:\Users\USER\Desktop\MaikeDe\.agent-tmp\b2xlsx\xlsx-fresh-products.xlsx"
+  $env:B2_CSV_EXPORT = "C:\Users\USER\Desktop\MaikeDe\.agent-tmp\b2xlsx\export-from-xlsx.csv"
+  npm exec -- medusa exec ./src/scripts/b2-csv-import-export.ts
+
+EXITCODE=1
+
+expected: 4 rows read from the workbook, 2 products created (4 SKUs), CSV export written
+actual  : the script stops before any write:
+  error: Error running script: Product handle is required when importing products
+  type: 'invalid_data'
+  date: 2026-11-30T11:10:52.446Z
+
+no export file was produced; database check right after the run shows neither
+maikede-b2x-ember-coat nor maikede-b2x-slate-shirt exists (see 06-db-final.txt, taken
+before the decoded-CSV run added them).

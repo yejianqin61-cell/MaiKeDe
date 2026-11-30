@@ -1,0 +1,44 @@
+﻿B2 / R-3 Excel import - repository state when this acceptance run started
+taken 2026-11-30 19:15 +08:00 (Asia/Singapore), dev database only, no production data
+
+git branch: main
+git log -1: 87c1bfc feat(catalog): verify B2 CSV import and metadata export
+
+git log --oneline -8:
+87c1bfc feat(catalog): verify B2 CSV import and metadata export
+294c1b8 test(catalog): document native CSV metadata roundtrip gap
+3fb461f docs(phase-b): summarize catalog tracer outcome
+65e600a test(catalog): verify Phase B1 browser flow
+9a125d9 feat(storefront): show localized catalog descriptions
+bd85489 feat(catalog): seed bilingual two-variant sample
+a541566 docs(phase-b): define catalog tracer batch
+89d7cd2 feat(checkout): handle PayPal approval return without credentials
+
+git status --porcelain (before this acceptance write):
+?? .agent-tmp/
+?? docs/tasks/phase-b2/evidence/
+?? g1.txt
+?? maikede-backend/apps/backend/.b2-scratch/
+?? maikede-backend/apps/backend/.b2xlsx-accept/
+?? mcp-results/
+
+repo-wide search for an .xlsx reader (*.ts,*.tsx,*.js,*.cjs,*.mjs,*.md,*.json outside node_modules/.git):
+docs\tasks\phase-b2\csv-import-export-check.md:25: 这是 CSV 与本地虚构样例的验证。脚本遇到已有 handle 会跳过，不同步修改；未验证 `.xlsx` 直接导入、真实商品数据、属性模板及 B2 其他内容服务。因此它只证明 B2 的 CSV 导入导出第一段，不能作为完整 B2 签收。
+docs\tasks\phase-b2\native-csv-gap.md:9: 原生商品 CSV 对类目 ID、M/L 变体与 SKU 的解析可用，但当前不能保证双语描述 `Product Metadata` 往返保留，因此还不能签收 B2 的批量导入导出。原生模板是 CSV；Excel 可编辑该文件，但尚未验证 `.xlsx` 直接导入。
+
+backend import/export scripts present:
+  b2-csv-import-export.ts  11700 bytes  2026-11-30T17:01:13+08:00
+  check-catalog-sample.ts  1713 bytes  2026-11-30T12:24:07+08:00
+  check-native-csv-gap.cjs  1906 bytes  2026-11-30T15:08:16+08:00
+  seed-demo-products.ts  12250 bytes  2026-11-29T21:48:32+08:00
+
+xlsx reader libraries in maikede-backend/node_modules:
+  exceljs = False
+  xlsx = False
+  node-xlsx = False
+  read-excel-file = False
+
+native Medusa product parser (the only import path in this repo):
+  maikede-backend/node_modules/@medusajs/core-flows/dist/product/utils/csvtojson.js
+  -> require("json-2-csv").csv2json(data, { preventCsvInjection: true, delimiter: detectDelimiter(data) })
+  i.e. text/CSV only; no zip/OpenXML decoding step exists.
