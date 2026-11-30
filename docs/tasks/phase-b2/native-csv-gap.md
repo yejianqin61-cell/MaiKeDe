@@ -1,5 +1,7 @@
 # B2 / R-3 原生 CSV 导入导出核查
 
+> 后续实测修正（2026-11-30）：下文只验证了 `CSVNormalizer` 的离线解析路径，不能代表 Medusa 实际的 `parseProductCsvStep`。开发库实跑证明后者能保留双语 `Product Metadata`；导出辅助函数仍会删除该列，需在导出时补回。见 [B2 实跑记录](csv-import-export-check.md)。
+
 2026-11-30，本地安装的 Medusa 2.23.1。检查使用虚构 `maikede-b2-fixture`、`MKD-B2-M/L` 和占位类目 ID；没有写数据库，也没有接触生产商品。
 
 ## 结论
