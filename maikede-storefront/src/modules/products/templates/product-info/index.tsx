@@ -9,7 +9,9 @@ type ProductInfoProps = {
 }
 
 const ProductInfo = async ({ product }: ProductInfoProps) => {
-  const t = dictionary[resolveLocale(await getLocale())]
+  const locale = resolveLocale(await getLocale())
+  const t = dictionary[locale]
+  const localizedDescription = product.metadata?.[`description_${locale}`]
 
   return (
     <div id="product-info">
@@ -40,7 +42,9 @@ const ProductInfo = async ({ product }: ProductInfoProps) => {
           className="text-medium text-ui-fg-subtle whitespace-pre-line"
           data-testid="product-description"
         >
-          {product.description}
+          {typeof localizedDescription === "string" && localizedDescription.trim()
+            ? localizedDescription
+            : product.description}
         </Text>
       </div>
     </div>
