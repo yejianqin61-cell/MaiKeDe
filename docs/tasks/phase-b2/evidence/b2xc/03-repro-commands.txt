@@ -1,0 +1,18 @@
+Work dir: C:\Users\USER\Desktop\MaikeDe\maikede-backend\apps\backend
+
+1) baseline / per-run DB dump (read-only, medusa exec):
+   READBACK_OUT=<out.json> [READBACK_HANDLES=h1,h2] npm exec -- medusa exec ./src/scripts/b2x-recheck-dump.ts
+   (script: tools/readback.ts)
+
+2) import runs R1..R8 (PowerShell, from apps/backend):
+   powershell -ExecutionPolicy Bypass -File tools/02-run-all.ps1
+   scripts and fixtures must be at C:\Users\USER\Desktop\MaikeDe\.b2xlsx-recheck
+
+3) independent export assertions (no json-2-csv):
+   node tools/03-check-exports.cjs
+
+4) CRLF defect minimal repro:
+   $env:B2_CSV_FILE = '<repo>\docs\tasks\phase-b2\evidence\b2xc\fixtures\b2xc-crlf.csv'
+   $env:B2_CSV_EXPORT = '<tmp>\crlf-export.csv'
+   npm exec -- medusa exec ./src/scripts/b2-csv-import-export.ts
+   expected currency_code usd, actual usd\r (hex 7573640d) with exit code 0
