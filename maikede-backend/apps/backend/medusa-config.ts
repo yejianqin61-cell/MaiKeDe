@@ -14,6 +14,7 @@ module.exports = defineConfig({
     }
   },
   modules: [
+    { resolve: './src/modules/inquiry' },
     {
       // backend-03 (docs/tasks/phase-a/backend-03-paypal-sandbox.md):
       // PayPal Sandbox payment provider. The id registered in the payment

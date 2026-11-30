@@ -1,0 +1,14 @@
+PASS admin login: HTTP 200
+PASS anonymous admin list denied: HTTP 401
+PASS published fixture exists: prod_01M8KSDF0627PEEDMNTA4MCQBH
+PASS publishable key exists: HTTP 200, count 1
+PASS invalid quantity rejected: HTTP 400
+PASS store creates inquiry: HTTP 201, id 01M8PRQCMZ5SG21MN62KSD1FJ1
+PASS missing inquiry key denied: HTTP 404
+PASS wrong inquiry key denied: HTTP 404
+PASS admin lists inquiry: HTTP 200
+PASS list omits secret hash: hash hidden
+PASS admin quotes: HTTP 200, status quoted
+PASS owner reads quote: HTTP 200, amount 12000
+PASS owner response omits hash: hash hidden
+RESULT 13/13

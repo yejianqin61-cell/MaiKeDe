@@ -1,0 +1,2 @@
+{"database_rows":[{"id":"01M8PRQCMZ5SG21MN62KSD1FJ1","status":"quoted","product_id":"prod_01M8KSDF0627PEEDMNTA4MCQBH","customer_name":"R5 Test","email":"r5@example.invalid","quantity":12,"requirements":"R5 test quotation","quote_amount":12000,"quote_currency":"USD","quote_note":"R5 sample quote","hash_length":64}]}
+{"cleaned_rows":1,"remaining":0}
