@@ -1,0 +1,21 @@
+R6 sample category "B2 Certification Samples > Outerwear" (pcat_01M8PM2JZFN5YS336ZB1FZ4SAQ / pcat_01M8PM2K00SVYP5SGHCY130Y9D); created in this run: true
+R6 PASS A draft product in a certification-requiring category can be created
+R6 PASS B publish without certification is rejected
+R6 PASS B2 the rejected publish leaves the product in draft
+R6 PASS B3 the error is understandable in the admin: path, certification and missing fields
+R6 PASS C a certificate number without the certification type is still rejected
+R6 PASS C2 the rejection names certification_type
+R6 PASS D a fully certified product publishes (matching ignores case and separators)
+R6 PASS E1 a rule configured on the parent category blocks the child product
+R6 PASS E2 the message names the category that carries the rule
+R6 PASS E3 the same product publishes once the parent rule is satisfied
+R6 PASS F creating an already-published product is rejected by the same rule
+R6 PASS F2 the rejected create writes no product row
+R6 PASS F3 the create rejection carries the same explainable message
+R6 PASS G control: with no rule configured the same product publishes
+R6 PASS H a rule that also requires the certificate file blocks the upload-less product
+R6 PASS H2 the rejection names certification_file_url
+R6 PASS H3 with the file URL added the product publishes
+R6 cleanup: removed 4 sample products and the sample category tree
+R6_SUMMARY {"total":17,"passed":17,"failed":0,"failures":[]}
+REGRESSION_EXIT=0 (from 40-regression.txt: "Finished executing script." + R6_SUMMARY failed 0) 

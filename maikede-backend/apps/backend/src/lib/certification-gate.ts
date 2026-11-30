@@ -12,7 +12,10 @@
  *   [{ "type": "OEKO-TEX", "require_file": true }]      -> also a certificate file/URL
  *   "OEKO-TEX"                                          -> one type, same as the array form
  * A product carries one certificate, so several types on one category are
- * alternatives, not a list of everything at once.
+ * alternatives, not a list of everything at once. Which fields the certificate
+ * must have is decided by the alternative the product actually holds: a
+ * category listing `OEKO-TEX` (file required) or `CE` (file not required)
+ * accepts a CE certificate with its number and no file.
  * Type matching ignores case, spaces, underscores and hyphens, so
  * `OEKO-TEX`, `oeko tex` and `oeko_tex` are the same certification.
  */
@@ -192,10 +195,14 @@ const buildMessage = (
         violation.certification_type
       }"; missing ${violation.missing_fields.join(" / ")}.`
   )
+  const wantsFile = violations.some((violation) =>
+    violation.missing_fields.includes(CERTIFICATION_FIELDS.file)
+  )
+  const hint = wantsFile
+    ? `请在商品元数据里补齐 ${CERTIFICATION_FIELDS.type} / ${CERTIFICATION_FIELDS.number} / ${CERTIFICATION_FIELDS.file}（该认证要求证书附件）后重试。`
+    : `请在商品元数据里补齐 ${CERTIFICATION_FIELDS.type} / ${CERTIFICATION_FIELDS.number} 后重试。`
   return (
-    `[publication-blocked] 商品 "${handle}" 无法上架：${parts.join(" ")}` +
-    `请在商品元数据里补齐 ${CERTIFICATION_FIELDS.type} / ${CERTIFICATION_FIELDS.number}` +
-    `（类目要求附件时还要 ${CERTIFICATION_FIELDS.file}）后重试。 ` +
+    `[publication-blocked] 商品 "${handle}" 无法上架：${parts.join(" ")}${hint} ` +
     `/ Publication blocked for product "${handle}": ${english.join(" ")}`
   )
 }
@@ -204,7 +211,9 @@ const buildMessage = (
  * Evaluates whether `product` may end up `published`.
  * Anything other than `published` is always allowed: the gate only guards 上架.
  * Rules are evaluated per category, and several types on one category are
- * alternatives (a product carries one certificate).
+ * alternatives (a product carries one certificate): the certificate number is
+ * always required, and the file only when the alternative the product matches
+ * asks for it.
  */
 export const evaluatePublication = (
   product: ProductLike,
@@ -233,25 +242,30 @@ export const evaluatePublication = (
   const violations: CertificationViolation[] = []
   for (const [categoryId, group] of groups) {
     const missing: string[] = []
-    const typeMatches = group.some(
+    const matched = group.filter(
       (requirement) =>
         !!productType &&
         productType === normalizeCertificationType(requirement.certification_type)
     )
-    if (!typeMatches) {
+    if (!matched.length) {
       missing.push(CERTIFICATION_FIELDS.type)
     }
     if (!certification.number) {
       missing.push(CERTIFICATION_FIELDS.number)
     }
-    if (group.some((requirement) => requirement.require_file) && !certification.file) {
+    // Only the alternative the product actually holds decides whether a file is
+    // needed. Before the match nothing is demanded: the type is the first fix.
+    if (
+      matched.some((requirement) => requirement.require_file) &&
+      !certification.file
+    ) {
       missing.push(CERTIFICATION_FIELDS.file)
     }
     if (missing.length) {
       violations.push({
         category_id: categoryId,
         category_path: group[0].category_path,
-        certification_type: group
+        certification_type: (matched.length ? matched : group)
           .map((requirement) => requirement.certification_type)
           .join(" / "),
         missing_fields: missing,

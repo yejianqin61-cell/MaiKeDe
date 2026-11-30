@@ -126,6 +126,101 @@ describe("certification gate", () => {
     expect(withFile.ok).toBe(true)
   })
 
+  it("requires the file only for the alternative the product actually holds", () => {
+    const categories = [
+      cat("cat_child", "Jackets", null, [
+        { type: "OEKO-TEX", require_file: true },
+        { type: "CE", require_file: false },
+      ]),
+    ]
+    const ce = evaluatePublication(
+      product({
+        metadata: { certification_type: "CE", certification_number: "CE-7" },
+      }),
+      categories
+    )
+    expect(ce.ok).toBe(true)
+    expect(ce.message).toBe("")
+
+    const oeko = evaluatePublication(
+      product({
+        metadata: { certification_type: "OEKO-TEX", certification_number: "OK-7" },
+      }),
+      categories
+    )
+    expect(oeko.ok).toBe(false)
+    expect(oeko.violations[0].missing_fields).toEqual(["certification_file_url"])
+
+    const oekoWithFile = evaluatePublication(
+      product({
+        metadata: {
+          certification_type: "OEKO-TEX",
+          certification_number: "OK-7",
+          certification_file_url: "https://example.com/ok.pdf",
+        },
+      }),
+      categories
+    )
+    expect(oekoWithFile.ok).toBe(true)
+  })
+
+  it("does not ask for a file before any alternative matches", () => {
+    const categories = [
+      cat("cat_child", "Jackets", null, [
+        { type: "OEKO-TEX", require_file: true },
+        { type: "CE", require_file: false },
+      ]),
+    ]
+    const noType = evaluatePublication(
+      product({ metadata: { certification_number: "X-1" } }),
+      categories
+    )
+    expect(noType.ok).toBe(false)
+    expect(noType.violations[0].missing_fields).toEqual(["certification_type"])
+    expect(noType.message).not.toContain("certification_file_url")
+    expect(noType.message).toContain("OEKO-TEX / CE")
+
+    const wrongType = evaluatePublication(
+      product({
+        metadata: { certification_type: "GOTS", certification_number: "G-1" },
+      }),
+      categories
+    )
+    expect(wrongType.violations[0].missing_fields).toEqual(["certification_type"])
+  })
+
+  it("keeps the stricter file rule when the same type is listed twice", () => {
+    const categories = [
+      cat("cat_child", "Jackets", null, [
+        { type: "OEKO-TEX", require_file: true },
+        { type: "OEKO-TEX", require_file: false },
+      ]),
+    ]
+    const gate = evaluatePublication(
+      product({
+        metadata: { certification_type: "OEKO-TEX", certification_number: "1" },
+      }),
+      categories
+    )
+    expect(gate.ok).toBe(false)
+    expect(gate.violations[0].missing_fields).toEqual(["certification_file_url"])
+  })
+
+  it("still requires the number for an alternative that needs no file", () => {
+    const categories = [
+      cat("cat_child", "Jackets", null, [
+        { type: "OEKO-TEX", require_file: true },
+        { type: "CE", require_file: false },
+      ]),
+    ]
+    const gate = evaluatePublication(
+      product({ metadata: { certification_type: "CE" } }),
+      categories
+    )
+    expect(gate.ok).toBe(false)
+    expect(gate.violations[0].missing_fields).toEqual(["certification_number"])
+  })
+
   it("applies a rule set on the parent category to child products", () => {
     const categories = [cat("cat_root", "Workwear", null, ["OEKO-TEX"]), cat("cat_child", "Jackets", "cat_root")]
     const gate = evaluatePublication(product(), categories)
