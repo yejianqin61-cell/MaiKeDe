@@ -30,6 +30,12 @@ export const paymentInfoMap: Record<
     title: "PayPal",
     icon: <PayPal />,
   },
+  // In-repo PayPal Sandbox provider (backend-03); backend builds the id as
+  // pp_{identifier}_{config id}.
+  pp_paypal_sandbox: {
+    title: "PayPal",
+    icon: <PayPal />,
+  },
   pp_system_default: {
     title: "Manual Payment",
     icon: <CreditCard />,

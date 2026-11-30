@@ -208,7 +208,7 @@ Merchant) → copy the **Client ID** and **Secret**. Then put them in `apps/back
 | `PAYPAL_CLIENT_ID` | Sandbox app client id |
 | `PAYPAL_CLIENT_SECRET` | Sandbox app secret |
 | `PAYPAL_ENVIRONMENT` | `sandbox` (default) or `live` |
-| `PAYPAL_RETURN_URL` / `PAYPAL_CANCEL_URL` | optional storefront URLs PayPal redirects the buyer back to |
+| `PAYPAL_RETURN_URL` / `PAYPAL_CANCEL_URL` | required for the storefront redirect flow; for local US checkout use `http://localhost:8001/us/checkout?paypal=return` and `http://localhost:8001/us/checkout?paypal=cancel` |
 
 **Safe degradation:** without credentials the backend boots normally, `pp_system_default`
 checkout and all existing tests keep passing, and only sessions created against
@@ -225,6 +225,9 @@ re-checks the order, captures it when `APPROVED`, and reports
 `authorized` / `pending` / `canceled` / `error`; `capturePayment` is a safe no-op after
 authorize; `refundPayment` refunds against the stored capture id (原路返回);
 `cancelPayment` only voids un-captured orders.
+The storefront checks that PayPal's returned `token` matches the active cart's
+PayPal order id before calling cart completion. The backend still determines
+whether PayPal approved the payment; the return URL alone proves nothing.
 
 **Pending until real Sandbox credentials arrive (Phase A close-out checklist):**
 1. Put real Sandbox Client ID/Secret in `.env`, restart, and confirm `pp_paypal_sandbox`

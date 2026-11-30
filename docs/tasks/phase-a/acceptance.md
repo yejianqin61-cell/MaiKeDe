@@ -97,7 +97,7 @@ Running 4 tests using 1 worker
 
 1. **真实 PayPal Sandbox 支付未验证**：需人工提供 Sandbox 的 `PAYPAL_CLIENT_ID` / `PAYPAL_CLIENT_SECRET`（写入 `maikede-backend/apps/backend/.env`，`PAYPAL_ENVIRONMENT=sandbox`）后，用 Sandbox 买家账号跑一笔 approve → capture，并在 Admin 确认 `pp_paypal_sandbox` 支付记录与「已支付」状态。
 2. **真实退款未验证**：上述支付完成后，在 Admin 做全额退款，确认原路退回。
-3. **前端 PayPal 支付按钮分支**：storefront 结算页需要能识别 `pp_paypal_sandbox` 并走 PayPal 跳转/回调，目前未实现（本机无凭证时选中只会报「not configured」）。
+3. **前端 PayPal 支付按钮分支**：02:03 验收时尚未实现。后续已补审批跳转、返回与取消处理，并通过无凭证规则测试和真实浏览器的取消/伪造返回测试；真实 Sandbox 正向审批仍待凭证验证。
 4. **PayPal webhook 关联方案未定**：后端 provider 的 webhook 目前返回 `not_supported`（PayPal 回调不带 Medusa session id），需在拿到真实凭证后决定关联方式。
 5. **Admin 订单当前为 `authorized` 而非「已支付」**：Manual Payment 只授权不扣款，真实支付成功后应能看到 captured 状态。
 6. **后端 README 的本地 Admin 账号**：本次运行（2026-11-30 02:03）观察到的仍是 `dev-admin@maikede.local` 登录 401，后续如要用 README 账号验收，需按 `922dab1` 的步骤重建后实测登录成功；本次验收使用的是 `e2e-admin@maikede.local`。
