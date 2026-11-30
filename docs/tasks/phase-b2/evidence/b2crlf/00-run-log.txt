@@ -1,0 +1,76 @@
+﻿start 2026-11-30 20:00:40 +08:00
+S baseline exit=0
+S baseline products=25 variants=61
+S categories Workwear=pcat_01M8N8BQ1M1XGRSC5D03D368VP Jackets=pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT childParent=pcat_01M8N8BQ1M1XGRSC5D03D368VP
+template b2-products-import.csv chars=1436
+fixture b2crlf-crlf bytes=1653 crlf=5 bare_lf=0 bare_cr=0
+fixture b2crlf-cr bytes=1632 crlf=0 bare_lf=0 bare_cr=5
+fixture b2crlf-lf bytes=1632 crlf=0 bare_lf=5 bare_cr=0
+== A. plain CSV with CRLF (defect case), fresh handles ==
+A pre-existing rows for new handles=0 exit=0 totals=25/61
+a-crlf exit=0
+  [32minfo[39m:    B2 import: {"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]}
+  [32minfo[39m:    B2 import: {"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]}
+  B2_SUMMARY {"source":{"file":"b2crlf-crlf.csv","kind":"csv","sheet":null,"rows":0,"columns":[]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\a-crlf-export.csv","handles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"],"firstRun":{"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]},"secondRun":{"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2CRLF-CRLF-JKT-L","MKD-B2CRLF-CRLF-JKT-M","MKD-B2CRLF-CRLF-OVS-L","MKD-B2CRLF-CRLF-OVS-M"],"exportedRows":4}
+a-crlf db exit=0
+  DB maikede-b2crlf-crlf-jacket sku=MKD-B2CRLF-CRLF-JKT-M currency=usd hex=757364 amount=29.99
+  DB maikede-b2crlf-crlf-jacket sku=MKD-B2CRLF-CRLF-JKT-L currency=usd hex=757364 amount=29.99
+  DB maikede-b2crlf-crlf-jacket cats=2 (Jackets>Workwear) metaKeys=title_en/title_zh/description_en/description_zh desc_zh=轻量样品外套。 title_zh=样品外套
+  DB maikede-b2crlf-crlf-overshirt sku=MKD-B2CRLF-CRLF-OVS-L currency=usd hex=757364 amount=19.99
+  DB maikede-b2crlf-crlf-overshirt sku=MKD-B2CRLF-CRLF-OVS-M currency=usd hex=757364 amount=19.99
+  DB maikede-b2crlf-crlf-overshirt cats=2 (Jackets>Workwear) metaKeys=title_en/title_zh/description_en/description_zh desc_zh=棉质样品衬衫。 title_zh=样品衬衫
+  DB matched products=2 totals products=27 variants=65
+A db exit=0
+== A2. same CRLF file again in a new process ==
+a2-crlf-repeat exit=0
+  [32minfo[39m:    B2 import: {"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]}
+  [32minfo[39m:    B2 import: {"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]}
+  B2_SUMMARY {"source":{"file":"b2crlf-crlf.csv","kind":"csv","sheet":null,"rows":0,"columns":[]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\a2-crlf-repeat-export.csv","handles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"],"firstRun":{"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]},"secondRun":{"source":"b2crlf-crlf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2CRLF-CRLF-JKT-L","MKD-B2CRLF-CRLF-JKT-M","MKD-B2CRLF-CRLF-OVS-L","MKD-B2CRLF-CRLF-OVS-M"],"exportedRows":4}
+== B. plain CSV with lone CR ==
+b-cr exit=0
+  [32minfo[39m:    B2 import: {"source":"b2crlf-cr.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]}
+  [32minfo[39m:    B2 import: {"source":"b2crlf-cr.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-cr-jacket","maikede-b2crlf-cr-overshirt"]}
+  B2_SUMMARY {"source":{"file":"b2crlf-cr.csv","kind":"csv","sheet":null,"rows":0,"columns":[]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\b-cr-export.csv","handles":["maikede-b2crlf-cr-jacket","maikede-b2crlf-cr-overshirt"],"firstRun":{"source":"b2crlf-cr.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]},"secondRun":{"source":"b2crlf-cr.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-cr-jacket","maikede-b2crlf-cr-overshirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2CRLF-CR-JKT-L","MKD-B2CRLF-CR-JKT-M","MKD-B2CRLF-CR-OVS-L","MKD-B2CRLF-CR-OVS-M"],"exportedRows":4}
+b-cr db exit=0
+  DB maikede-b2crlf-cr-overshirt sku=MKD-B2CRLF-CR-OVS-L currency=usd hex=757364 amount=19.99
+  DB maikede-b2crlf-cr-overshirt sku=MKD-B2CRLF-CR-OVS-M currency=usd hex=757364 amount=19.99
+  DB maikede-b2crlf-cr-overshirt cats=2 (Jackets>Workwear) metaKeys=title_en/title_zh/description_en/description_zh desc_zh=棉质样品衬衫。 title_zh=样品衬衫
+  DB maikede-b2crlf-cr-jacket sku=MKD-B2CRLF-CR-JKT-L currency=usd hex=757364 amount=29.99
+  DB maikede-b2crlf-cr-jacket sku=MKD-B2CRLF-CR-JKT-M currency=usd hex=757364 amount=29.99
+  DB maikede-b2crlf-cr-jacket cats=2 (Jackets>Workwear) metaKeys=title_en/title_zh/description_en/description_zh desc_zh=轻量样品外套。 title_zh=样品外套
+  DB matched products=2 totals products=29 variants=69
+B db exit=0
+== C. plain CSV with LF (control) ==
+c-lf exit=0
+  [32minfo[39m:    B2 import: {"source":"b2crlf-lf.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]}
+  [32minfo[39m:    B2 import: {"source":"b2crlf-lf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-lf-jacket","maikede-b2crlf-lf-overshirt"]}
+  B2_SUMMARY {"source":{"file":"b2crlf-lf.csv","kind":"csv","sheet":null,"rows":0,"columns":[]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\c-lf-export.csv","handles":["maikede-b2crlf-lf-jacket","maikede-b2crlf-lf-overshirt"],"firstRun":{"source":"b2crlf-lf.csv","parsedProducts":2,"toCreate":2,"created":2,"skippedExisting":0,"skippedHandles":[]},"secondRun":{"source":"b2crlf-lf.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-lf-jacket","maikede-b2crlf-lf-overshirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2CRLF-LF-JKT-L","MKD-B2CRLF-LF-JKT-M","MKD-B2CRLF-LF-OVS-L","MKD-B2CRLF-LF-OVS-M"],"exportedRows":4}
+c-lf db exit=0
+  DB maikede-b2crlf-lf-jacket sku=MKD-B2CRLF-LF-JKT-M currency=usd hex=757364 amount=29.99
+  DB maikede-b2crlf-lf-jacket sku=MKD-B2CRLF-LF-JKT-L currency=usd hex=757364 amount=29.99
+  DB maikede-b2crlf-lf-jacket cats=2 (Jackets>Workwear) metaKeys=title_en/title_zh/description_en/description_zh desc_zh=轻量样品外套。 title_zh=样品外套
+  DB maikede-b2crlf-lf-overshirt sku=MKD-B2CRLF-LF-OVS-M currency=usd hex=757364 amount=19.99
+  DB maikede-b2crlf-lf-overshirt sku=MKD-B2CRLF-LF-OVS-L currency=usd hex=757364 amount=19.99
+  DB maikede-b2crlf-lf-overshirt cats=2 (Jackets>Workwear) metaKeys=title_en/title_zh/description_en/description_zh desc_zh=棉质样品衬衫。 title_zh=样品衬衫
+  DB matched products=2 totals products=31 variants=73
+C db exit=0
+== D. .xlsx regression, fresh import ==
+D xlsx exit=0
+  [32minfo[39m:    B2 import: {"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]}
+  [32minfo[39m:    B2 import: {"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]}
+  B2_SUMMARY {"source":{"file":"b2xc-own.xlsx","kind":"xlsx","sheet":"xl/worksheets/sheet1.xml","rows":4,"columns":["Product Handle","Product Title","Product Subtitle","Product Description","Product Status","Product Thumbnail","Product Weight","Product Length","Product Width","Product Height","Product HS Code","Product Origin Country","Product Material","Product Discountable","Product Metadata","Product Category 1","Product Category 2","Product Tag 1","Variant Title","Variant SKU","Variant Barcode","Variant Manage Inventory","Variant Allow Backorder","Variant Weight","Variant Option 1 Name","Variant Option 1 Value","Variant Price USD"]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\d-xlsx-export.csv","handles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"],"firstRun":{"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]},"secondRun":{"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2XC-BTH-L","MKD-B2XC-BTH-M","MKD-B2XC-GAL-L","MKD-B2XC-GAL-M"],"exportedRows":4}
+== D2. same workbook in a new process (expect 0 created) ==
+D2 xlsx exit=0
+  [32minfo[39m:    B2 import: {"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]}
+  [32minfo[39m:    B2 import: {"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]}
+  B2_SUMMARY {"source":{"file":"b2xc-own.xlsx","kind":"xlsx","sheet":"xl/worksheets/sheet1.xml","rows":4,"columns":["Product Handle","Product Title","Product Subtitle","Product Description","Product Status","Product Thumbnail","Product Weight","Product Length","Product Width","Product Height","Product HS Code","Product Origin Country","Product Material","Product Discountable","Product Metadata","Product Category 1","Product Category 2","Product Tag 1","Variant Title","Variant SKU","Variant Barcode","Variant Manage Inventory","Variant Allow Backorder","Variant Weight","Variant Option 1 Name","Variant Option 1 Value","Variant Price USD"]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\d2-xlsx-export.csv","handles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"],"firstRun":{"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]},"secondRun":{"source":"b2xc-own.xlsx","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2xc-gallery-coat","maikede-b2xc-berth-shirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2XC-BTH-L","MKD-B2XC-BTH-M","MKD-B2XC-GAL-L","MKD-B2XC-GAL-M"],"exportedRows":4}
+== E. exported CSV from the CRLF run fed back in (expect 0 created) ==
+E exit=0
+  [32minfo[39m:    B2 import: {"source":"a-crlf-export.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]}
+  [32minfo[39m:    B2 import: {"source":"a-crlf-export.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]}
+  B2_SUMMARY {"source":{"file":"a-crlf-export.csv","kind":"csv","sheet":null,"rows":0,"columns":[]},"export":"C:\\Users\\USER\\Desktop\\MaikeDe\\.b2crlf-fix\\e-export-reimport-export.csv","handles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"],"firstRun":{"source":"a-crlf-export.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]},"secondRun":{"source":"a-crlf-export.csv","parsedProducts":2,"toCreate":0,"created":0,"skippedExisting":2,"skippedHandles":["maikede-b2crlf-crlf-jacket","maikede-b2crlf-crlf-overshirt"]},"databaseProducts":2,"databaseSkus":["MKD-B2CRLF-CRLF-JKT-L","MKD-B2CRLF-CRLF-JKT-M","MKD-B2CRLF-CRLF-OVS-L","MKD-B2CRLF-CRLF-OVS-M"],"exportedRows":4}
+== F. final totals ==
+F final products=31 variants=73 exit=0
+probe removed=True
+end 2026-11-30 20:02:33 +08:00
+DONE

@@ -1,0 +1,2 @@
+# 证据夹具保持原始行尾（CRLF / 独立 CR 是本轮缺陷复现的关键字节，不能被 git 规范化）
+fixtures/*.csv -text

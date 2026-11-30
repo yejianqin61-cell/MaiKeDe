@@ -18,7 +18,7 @@ import { xlsxToCsv } from "./lib/xlsx-to-csv"
  * Phase B2 / R-3 batch product import and export.
  *
  * Thin adapter around the native Medusa 2.23.1 CSV pipeline:
- * - input: `.csv` is used as-is; `.xlsx` is decoded to the same template CSV
+ * - input: `.csv` line endings are normalized; `.xlsx` is decoded to the same template CSV
  *   first (`./lib/xlsx-to-csv`, Node built-ins only, no new dependency), so the
  *   native parser sees exactly the columns it already understands.
  * - import: native `parseProductCsvStep` (csv2json -> normalizeV1Products ->
@@ -33,6 +33,12 @@ import { xlsxToCsv } from "./lib/xlsx-to-csv"
  * channels and shipping profile when the file omits those columns, and skipping
  * handles that already exist so a repeated run never creates a second product.
  * Assertions are derived from the input file, so any well-formed sample works.
+ *
+ * Line endings: the native `csv2json` splits on LF only, so a CRLF CSV used to
+ * keep a trailing `\r` in the last cell of every line (the template's last
+ * column is `Variant Price USD`, which silently stored `usd\r`). `readSource`
+ * therefore normalizes CRLF/CR to LF for non-`.xlsx` input, while leaving
+ * breaks inside quoted fields alone so multi-line descriptions keep their bytes.
  *
  * Run from `maikede-backend/apps/backend`:
  *   npx medusa exec ./src/scripts/b2-csv-import-export.ts
@@ -113,6 +119,48 @@ const EXPORT_PRODUCT_FIELDS = [
 ]
 
 type CsvProduct = CreateProductWorkflowInputDTO & { handle: string }
+
+/**
+ * Normalizes `\r\n` and lone `\r` to `\n` outside quoted fields.
+ *
+ * The native `csv2json` uses `\n` as its row separator and does not strip a
+ * trailing `\r`, so a CRLF file (what Excel writes for "CSV UTF-8") ends up with
+ * `\r` appended to the last cell of every row - i.e. `usd\r` as a price
+ * currency. Breaks inside a quoted field are data, not row separators, so they
+ * are copied through untouched.
+ */
+const normalizeCsvLineEndings = (text: string): string => {
+  // ponytail: Medusa validates CSV syntax; only row breaks need normalization here.
+  let normalized = ""
+  let quoted = false
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index]
+    if (char === '"') {
+      // Inside a quoted field `""` is an escaped quote, not a toggle.
+      if (quoted && text[index + 1] === '"') {
+        normalized += '""'
+        index++
+        continue
+      }
+      quoted = !quoted
+      normalized += char
+      continue
+    }
+    if (char === "\r") {
+      if (quoted) {
+        normalized += char
+      } else {
+        normalized += "\n"
+        if (text[index + 1] === "\n") {
+          index++
+        }
+      }
+      continue
+    }
+    normalized += char
+  }
+  return normalized
+}
 type SourceText = {
   text: string
   sheet: string | null
@@ -142,7 +190,12 @@ export default async function b2_csv_import_export({
     const zipContainer =
       buffer.length > 4 && buffer.readUInt32LE(0) === 0x04034b50
     if (!/\.xlsx$/i.test(file) && !zipContainer) {
-      return { text: buffer.toString("utf8"), sheet: null, rows: 0, columns: [] }
+      return {
+        text: normalizeCsvLineEndings(buffer.toString("utf8")),
+        sheet: null,
+        rows: 0,
+        columns: [],
+      }
     }
     const decoded = xlsxToCsv(buffer, path.basename(file))
     logger.info(
