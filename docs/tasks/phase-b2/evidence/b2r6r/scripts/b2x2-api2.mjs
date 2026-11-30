@@ -1,9 +1,9 @@
-/**
- * b2x2-api2.mjs — the run that produced evidence/b2r6r/scripts/b2x2-api2-run.txt (12 failed).
+﻿/**
+ * b2x2-api2.mjs â€” the run that produced evidence/b2r6r/scripts/b2x2-api2-run.txt (12 failed).
  * Kept for reproduction only. Two known test-harness bugs caused every failure:
  *   1. cleanup used ?handle=b2x2 (exact match) so old b2x2- products survived -> A1 400 already exists;
  *   2. the import CSV wrote Product Metadata as """" instead of valid JSON -> 400 invalid JSON.
- * The fixed harness is C:\Users\USER\Desktop\MaikeDe\.b2x2-scratch\b2x2-api3.mjs (not committed).
+ * The fixed harness is scripts/b2x2-api3.mjs in this folder (password from env B2X2_PASSWORD).
  * The Admin password is read from env B2X2_PASSWORD; no secret lives in this file.
  */
 /**
