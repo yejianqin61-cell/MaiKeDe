@@ -12,11 +12,15 @@ import {
   batchProductsWorkflow,
   parseProductCsvStep,
 } from "@medusajs/medusa/core-flows"
+import { xlsxToCsv } from "./lib/xlsx-to-csv"
 
 /**
  * Phase B2 / R-3 batch product import and export.
  *
  * Thin adapter around the native Medusa 2.23.1 CSV pipeline:
+ * - input: `.csv` is used as-is; `.xlsx` is decoded to the same template CSV
+ *   first (`./lib/xlsx-to-csv`, Node built-ins only, no new dependency), so the
+ *   native parser sees exactly the columns it already understands.
  * - import: native `parseProductCsvStep` (csv2json -> normalizeV1Products ->
  *   normalizeForImport) wrapped in a workflow, then native
  *   `batchProductsWorkflow` to create the products.
@@ -24,13 +28,16 @@ import {
  *   serializer, with the hard-coded `delete res["Product Metadata"]` restored
  *   as a JSON cell so bilingual descriptions survive a round trip.
  *
- * The only adapter-side behaviours are: resolving `{{category:Name}}` tokens in
- * the CSV to real category ids, defaulting sales channels and shipping profile
- * when the CSV omits those columns, and skipping handles that already exist so
- * a repeated run never creates a second product.
+ * The only adapter-side behaviours are: decoding `.xlsx`, resolving
+ * `{{category:Name}}` tokens in the file to real category ids, defaulting sales
+ * channels and shipping profile when the file omits those columns, and skipping
+ * handles that already exist so a repeated run never creates a second product.
+ * Assertions are derived from the input file, so any well-formed sample works.
  *
  * Run from `maikede-backend/apps/backend`:
  *   npx medusa exec ./src/scripts/b2-csv-import-export.ts
+ * Env: B2_CSV_FILE (input .csv or .xlsx), B2_CSV_EXPORT (export .csv),
+ * B2_XLSX_DECODED (optional: save the decoded CSV for evidence).
  * Existing handles are skipped. This fixture check does not update products.
  */
 
@@ -106,6 +113,12 @@ const EXPORT_PRODUCT_FIELDS = [
 ]
 
 type CsvProduct = CreateProductWorkflowInputDTO & { handle: string }
+type SourceText = {
+  text: string
+  sheet: string | null
+  rows: number
+  columns: string[]
+}
 
 export default async function b2_csv_import_export({
   container,
@@ -121,7 +134,42 @@ export default async function b2_csv_import_export({
   const exportFile = process.env.B2_CSV_EXPORT
     ? path.resolve(process.cwd(), process.env.B2_CSV_EXPORT)
     : DEFAULT_EXPORT
-  const rawCsv = fs.readFileSync(csvFile, "utf8")
+
+  // `.xlsx` is decoded to the native template CSV here; everything below is the
+  // unchanged native CSV pipeline.
+  const readSource = (file: string): SourceText => {
+    const buffer = fs.readFileSync(file)
+    const zipContainer =
+      buffer.length > 4 && buffer.readUInt32LE(0) === 0x04034b50
+    if (!/\.xlsx$/i.test(file) && !zipContainer) {
+      return { text: buffer.toString("utf8"), sheet: null, rows: 0, columns: [] }
+    }
+    const decoded = xlsxToCsv(buffer, path.basename(file))
+    logger.info(
+      `B2 xlsx decoded: ${JSON.stringify({
+        file: path.basename(file),
+        sheet: decoded.sheet,
+        rows: decoded.rows,
+        columns: decoded.columns,
+      })}`
+    )
+    if (process.env.B2_XLSX_DECODED) {
+      const decodedFile = path.resolve(
+        process.cwd(),
+        process.env.B2_XLSX_DECODED
+      )
+      fs.mkdirSync(path.dirname(decodedFile), { recursive: true })
+      fs.writeFileSync(decodedFile, "\uFEFF" + decoded.csv, "utf8")
+    }
+    return {
+      text: decoded.csv,
+      sheet: decoded.sheet,
+      rows: decoded.rows,
+      columns: decoded.columns,
+    }
+  }
+
+  const firstSource = readSource(csvFile)
 
   const { data: categories } = await query.graph({
     entity: "product_category",
@@ -180,15 +228,22 @@ export default async function b2_csv_import_export({
     return products
   }
 
-  const fixtureProducts = await parseCsv(csvFile, rawCsv)
+  const fixtureProducts = await parseCsv(csvFile, firstSource.text)
   const handles = fixtureProducts.map((product) => product.handle)
+  const expectedVariants = fixtureProducts.reduce(
+    (total, product) => total + (product.variants?.length ?? 0),
+    0
+  )
+  const expectedCategories = fixtureProducts[0]?.categories?.length ?? 0
+  assert.ok(handles.length > 0, "the input file must contain at least one product")
+  assert.ok(expectedVariants > 0, "the input file must contain at least one variant")
   const parent = categories.find((category) => category.name === "Workwear")
   const child = categories.find((category) => category.name === "Jackets")
   assert.ok(parent && child, "fixture categories must exist")
   assert.equal(child.parent_category_id, parent.id, "fixture categories must be two levels")
 
   const runImport = async (source: string) => {
-    const products = await parseCsv(source, fs.readFileSync(source, "utf8"))
+    const products = await parseCsv(source, readSource(source).text)
     const { data: existing } = await query.graph({
       entity: "product",
       fields: ["id", "handle"],
@@ -225,7 +280,7 @@ export default async function b2_csv_import_export({
     return { summary, created }
   }
 
-  // 1. Import the fixture CSV.
+  // 1. Import the source file (.csv or .xlsx).
   const first = await runImport(csvFile)
 
   // 2. Export with the native export helper plus the restored metadata column.
@@ -261,7 +316,7 @@ export default async function b2_csv_import_export({
   fs.mkdirSync(path.dirname(exportFile), { recursive: true })
   fs.writeFileSync(exportFile, exportCsv, "utf8")
 
-  // 3. Re-import the same fixture inside this run: nothing new may be created.
+  // 3. Re-import the same source inside this run: nothing new may be created.
   const second = await runImport(csvFile)
   assert.equal(
     second.summary.created,
@@ -278,7 +333,11 @@ export default async function b2_csv_import_export({
   const exportedRows = convertCsvToJson(
     fs.readFileSync(exportFile, "utf8")
   ) as Record<string, unknown>[]
-  assert.equal(exportedRows.length, 4, "expected one exported row per variant")
+  assert.equal(
+    exportedRows.length,
+    expectedVariants,
+    `expected one exported row per variant (${expectedVariants})`
+  )
   for (const row of exportedRows) {
     const cell = row["Product Metadata"]
     const metadata = (
@@ -298,9 +357,12 @@ export default async function b2_csv_import_export({
       product.metadata?.description_zh,
       `re-parsed export lost description_zh for ${product.handle}`
     )
+    const fixture = fixtureProducts.find(
+      (candidate) => candidate.handle === product.handle
+    )
     assert.equal(
       product.variants?.length,
-      2,
+      fixture?.variants?.length ?? 0,
       `re-parsed export lost a variant for ${product.handle}`
     )
   }
@@ -314,20 +376,42 @@ export default async function b2_csv_import_export({
   const skus = (finalProducts as { variants?: { sku?: string }[] }[]).flatMap(
     (product) => (product.variants ?? []).map((variant) => variant.sku)
   )
-  assert.equal(finalProducts.length, 2, "expected exactly 2 imported products")
+  assert.equal(
+    finalProducts.length,
+    fixtureProducts.length,
+    `expected ${fixtureProducts.length} imported products`
+  )
   for (const product of finalProducts) {
-    assert.equal(product.categories?.length, 2, "imported product lost a category")
+    assert.equal(
+      product.categories?.length,
+      expectedCategories,
+      "imported product lost a category"
+    )
     assert.deepEqual(
       product.metadata,
       fixtureProducts.find((fixture) => fixture.handle === product.handle)?.metadata,
       "imported product lost bilingual metadata"
     )
   }
-  assert.equal(skus.length, 4, "expected exactly 4 imported variants")
-  assert.equal(new Set(skus).size, 4, "expected 4 distinct SKUs")
+  assert.equal(
+    skus.length,
+    expectedVariants,
+    `expected ${expectedVariants} imported variants`
+  )
+  assert.equal(
+    new Set(skus).size,
+    expectedVariants,
+    "expected distinct SKUs"
+  )
 
   const summary = {
-    csv: csvFile,
+    source: {
+      file: path.basename(csvFile),
+      kind: firstSource.sheet ? "xlsx" : "csv",
+      sheet: firstSource.sheet,
+      rows: firstSource.rows,
+      columns: firstSource.columns,
+    },
     export: exportFile,
     handles,
     firstRun: first.summary,

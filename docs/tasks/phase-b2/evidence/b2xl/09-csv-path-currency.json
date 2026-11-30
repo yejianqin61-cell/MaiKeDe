@@ -1,0 +1,289 @@
+{
+  "checkedAt": "2026-11-30T11:28:00.115Z",
+  "requestedHandles": [
+    "maikede-b2-fixture-jacket",
+    "maikede-b2-fixture-overshirt",
+    "maikede-b2-verify-jacket",
+    "maikede-b2-verify-overshirt"
+  ],
+  "found": 4,
+  "totalProductsInDb": 16,
+  "regions": [
+    {
+      "id": "reg_01M8KSDECEBNSHH2YM3F1Q2A7D",
+      "name": "Europe",
+      "currency_code": "eur"
+    },
+    {
+      "id": "reg_01M8KTC4N4APYD7PSV4E42PVDY",
+      "name": "United States",
+      "currency_code": "usd"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_01M8NTBF4B16VMT5B8QYRW9H9E",
+      "handle": "maikede-b2-fixture-jacket",
+      "title": "Fixture Jacket",
+      "status": "published",
+      "metadata": {
+        "title_en": "Fixture Jacket",
+        "title_zh": "样品外套",
+        "description_en": "Lightweight sample jacket.",
+        "description_zh": "轻量样品外套。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2-JKT-M",
+          "title": "Fixture Jacket M",
+          "id": "variant_01M8NTBF692PC333CRPTHCZ5DP",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTBF75STVYX0YYEYV41J0Z",
+            "prices": [
+              {
+                "amount": 29.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTBF75MY5782SH8XRKSWG4"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2-JKT-L",
+          "title": "Fixture Jacket L",
+          "id": "variant_01M8NTBF69Q1XS6D8E2P7TZ4ME",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTBF75W2X73TP6VKCDE7Q0",
+            "prices": [
+              {
+                "amount": 29.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTBF75GGP839KNMMG1B462"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8NTBF4BHXFKCEB9KRHEKH02",
+      "handle": "maikede-b2-fixture-overshirt",
+      "title": "Fixture Overshirt",
+      "status": "published",
+      "metadata": {
+        "title_en": "Fixture Overshirt",
+        "title_zh": "样品衬衫",
+        "description_en": "Cotton sample overshirt.",
+        "description_zh": "棉质样品衬衫。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2-OVS-L",
+          "title": "Fixture Overshirt L",
+          "id": "variant_01M8NTBF69BPQ4AJT18J0KG91P",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTBF750F9RFZ3Q5KGAYMRS",
+            "prices": [
+              {
+                "amount": 19.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTBF75Z8W45TT7V577F6FF"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2-OVS-M",
+          "title": "Fixture Overshirt M",
+          "id": "variant_01M8NTBF69TDA82WJ8FEMDP1TW",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTBF75595A1Q6DWFT21YXR",
+            "prices": [
+              {
+                "amount": 19.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTBF75ZV7N5KQY3H51GHGD"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8NTS0PN9VPFJN0DBN87JTAV",
+      "handle": "maikede-b2-verify-overshirt",
+      "title": "Fixture Overshirt",
+      "status": "published",
+      "metadata": {
+        "title_en": "Fixture Overshirt",
+        "title_zh": "样品衬衫",
+        "description_en": "Cotton sample overshirt.",
+        "description_zh": "棉质样品衬衫。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2-V-OVS-L",
+          "title": "Fixture Overshirt L",
+          "id": "variant_01M8NTS0S34REF0XGF39A4FG7P",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTS0T52VKFJB58VVPX68C2",
+            "prices": [
+              {
+                "amount": 19.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTS0T5P4TQ384ZWX5GY2EC"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2-V-OVS-M",
+          "title": "Fixture Overshirt M",
+          "id": "variant_01M8NTS0S3WZD12FFZC1B6S9WK",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTS0T5QTQRYFQ71V8DVN95",
+            "prices": [
+              {
+                "amount": 19.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTS0T5XG0E39HW4FK3D6JH"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8NTS0PNDSK00J49TJDSMZ3X",
+      "handle": "maikede-b2-verify-jacket",
+      "title": "Fixture Jacket",
+      "status": "published",
+      "metadata": {
+        "title_en": "Fixture Jacket",
+        "title_zh": "样品外套",
+        "description_en": "Lightweight sample jacket.",
+        "description_zh": "轻量样品外套。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2-V-JKT-M",
+          "title": "Fixture Jacket M",
+          "id": "variant_01M8NTS0S3J0XE4RG8TAB9F6VB",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTS0T5ECYBWT49WYTKGNWY",
+            "prices": [
+              {
+                "amount": 29.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTS0T5HRN2KEBYYK6GTANR"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2-V-JKT-L",
+          "title": "Fixture Jacket L",
+          "id": "variant_01M8NTS0S3VX18N0A774SZF0KE",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8NTS0T5R2RT8E15A8HQQADX",
+            "prices": [
+              {
+                "amount": 29.99,
+                "currency_code": "usd",
+                "id": "price_01M8NTS0T593AJ3648KBRP6MCW"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

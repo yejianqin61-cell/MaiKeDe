@@ -2,9 +2,11 @@
 
 2026-11-30，新加坡时间。由测试侧独立执行：只用虚构样例与本机开发库（postgres `127.0.0.1:55435/medusa_maikede`），未连生产环境、未改后端代码、未改 Phase A / B1 文件。所有证据见 `evidence/b2x/`。
 
+> **更新（同日 19:30 后）**：后端已提交 `.xlsx` 解码薄适配（`src/scripts/lib/xlsx-to-csv.ts` + 导入脚本入口），本记录下方“Excel 段未验收”的结论**仅适用于提交 `87c1bfc` 时点**。重跑判据见文末“后端交付后需要重跑的判据”；后端实跑记录见 [excel-import-run.md](excel-import-run.md)。若本次重跑确认通过，可在本文件末尾补签核。
+
 ## 结论
 
-**Excel 段未验收。** 截至本次核验，仓库里没有可运行的 `.xlsx` 导入路径：`main` 最新提交 `87c1bfc`（17:01）只有 CSV 脚本 `b2-csv-import-export.ts`，仓库内无任何 xlsx 解析依赖，Medusa 原生商品解析器（`@medusajs/core-flows` → `csvtojson` → `json-2-csv`）只接受文本 CSV。把一份真实 `.xlsx` 原样交给该脚本，退出码 **1**，报 `Product handle is required when importing products`（`invalid_data`），数据库零写入、无导出文件。
+**Excel 段（提交 `87c1bfc` 时点）未验收。** 截至本次核验，仓库里没有可运行的 `.xlsx` 导入路径：`main` 最新提交 `87c1bfc`（17:01）只有 CSV 脚本 `b2-csv-import-export.ts`，仓库内无任何 xlsx 解析依赖，Medusa 原生商品解析器（`@medusajs/core-flows` → `csvtojson` → `json-2-csv`）只接受文本 CSV。把一份真实 `.xlsx` 原样交给该脚本，退出码 **1**，报 `Product handle is required when importing products`（`invalid_data`），数据库零写入、无导出文件。
 
 **CSV 段独立复跑通过**，但这只作参照，不能当作 Excel 段通过。同一批数据落成 CSV 走同一脚本：退出码 **0**，创建 2 个商品 / 4 个 SKU；重复导入（同进程内再次导入、以及新进程重跑）均 **0 新增**；导出 4 行，双语 metadata、两级类目、M/L 规格往返完好。
 
@@ -31,7 +33,7 @@
 | B2 | 把该工作簿的单元格解码成 CSV 再导入 | 同上，`B2_CSV_FILE=…xlsx-fresh-products.converted.csv` | 0 | 创建 2、4 SKU；导出 4 行 |
 | B3 | B2 的 CSV 在新进程里再跑一次 | 同上 | 0 | 两次导入都 0 新增、跳过 2 |
 | C | 只读直查数据库（Medusa query graph） | `npm exec -- medusa exec ./.b2xlsx-accept/check-b2x-db.ts` | 0 | 4 个商品 / 8 个不同 SKU / 库内商品总数 14 |
-| D | 独立解析导出文件并断言往返 | `node .\.b2xlsx-accept\check-roundtrip.cjs` | 0 | 4 行、2 handle、每商品 M/L、2 个类目 ID、4 个 metadata 键；`failures: []` |
+| D | 独立解析导出文件并断言往返 | `node .\\.b2xlsx-accept\\check-roundtrip.cjs` | 0 | 4 行、2 handle、每商品 M/L、2 个类目 ID、4 个 metadata 键；`failures: []` |
 
 证据：`01-repo-state.txt`、`02-csv-independent-runs.txt`、`02b-exit-codes.txt`、`03-xlsx-direct-run.txt`、`04-native-parser-probe.txt`、`05-roundtrip-check.txt`、`05b-export-from-csv.csv`、`06-db-final.txt`、`06b-db-final.json`。
 

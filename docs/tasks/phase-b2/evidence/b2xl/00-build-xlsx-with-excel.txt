@@ -1,0 +1,11 @@
+﻿=== make-xlsx 2026-11-30T19:24:08.4254778+08:00 ===
+--- build tsv
+node exit=0
+{"file":"C:\\Users\\USER\\Desktop\\MaikeDe\\maikede-backend\\apps\\backend\\.b2-scratch\\xlsx\\b2-excel-sample.tsv","columns":27,"rows":4,"handles":["maikede-b2xe-drift-jacket","maikede-b2xe-orbit-overshirt"]}
+tsv lines=5
+row widths=27,27,27,27,27
+saved workbook
+xlsx exists=True
+xlsx size=9989
+first bytes=50 4b 03 04
+=== END make-xlsx ===

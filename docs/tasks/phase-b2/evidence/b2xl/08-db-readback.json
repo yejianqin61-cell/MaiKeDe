@@ -1,0 +1,425 @@
+{
+  "checkedAt": "2026-11-30T11:27:08.533Z",
+  "requestedHandles": [
+    "maikede-b2xe-drift-jacket",
+    "maikede-b2xe-orbit-overshirt",
+    "maikede-b2x-kite-jacket",
+    "maikede-b2x-ember-coat",
+    "maikede-b2x-lantern-overshirt",
+    "maikede-b2x-slate-shirt"
+  ],
+  "found": 6,
+  "totalProductsInDb": 16,
+  "regions": [
+    {
+      "id": "reg_01M8KSDECEBNSHH2YM3F1Q2A7D",
+      "name": "Europe",
+      "currency_code": "eur"
+    },
+    {
+      "id": "reg_01M8KTC4N4APYD7PSV4E42PVDY",
+      "name": "United States",
+      "currency_code": "usd"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_01M8P2BNYPFY4TRXZSJYRHBBPW",
+      "handle": "maikede-b2x-kite-jacket",
+      "title": "Kite Field Jacket",
+      "status": "published",
+      "metadata": {
+        "title_en": "Kite Field Jacket",
+        "title_zh": "风筝野外夹克",
+        "description_en": "Water-resistant sample field jacket for the Excel import check.",
+        "description_zh": "防泼水野外夹克样品，用于 Excel 导入验收。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2X-KJT-L",
+          "title": "Kite Field Jacket L",
+          "id": "variant_01M8P2BP2CKEA4JTNSG725WRHY",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2BP3NW2E50S9M5JNW6RKR",
+            "prices": [
+              {
+                "amount": 48.5,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2BP3NGKR9QE6FRHERBR25"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2X-KJT-M",
+          "title": "Kite Field Jacket M",
+          "id": "variant_01M8P2BP2CZEZKKEYPS06NT437",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2BP3MJ1YCPK7VPKYBDXXF",
+            "prices": [
+              {
+                "amount": 48.5,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2BP3MVJZYWWAA95S5XHBF"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8P2BNYPG3Q8H4RC08ZWYAZP",
+      "handle": "maikede-b2x-lantern-overshirt",
+      "title": "Lantern Overshirt",
+      "status": "published",
+      "metadata": {
+        "title_en": "Lantern Overshirt",
+        "title_zh": "灯笼衬衫",
+        "description_en": "Brushed cotton sample overshirt for the Excel import check.",
+        "description_zh": "磨毛棉质衬衫样品，用于 Excel 导入验收。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2X-OVS-L",
+          "title": "Lantern Overshirt L",
+          "id": "variant_01M8P2BP2CAJ3E61ZPNNMN2MRC",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2BP3NTG3P40QE1NSBC6VT",
+            "prices": [
+              {
+                "amount": 32,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2BP3NT1753G8VS4RGZTTT"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2X-OVS-M",
+          "title": "Lantern Overshirt M",
+          "id": "variant_01M8P2BP2CZXTN7FDN2BVGCRNG",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2BP3NCHDNSPZCD1C8R67N",
+            "prices": [
+              {
+                "amount": 32,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2BP3N3K550K1KNCCKP8TX"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8P2K03N8XMBQXRFPTE1RTCE",
+      "handle": "maikede-b2x-slate-shirt",
+      "title": "Slate Sample Shirt",
+      "status": "published",
+      "metadata": {
+        "title_en": "Slate Sample Shirt",
+        "title_zh": "çŸ³æ¿æ ·å“è¡¬è¡«",
+        "description_en": "Sample product for the Excel import acceptance.",
+        "description_zh": "Excel å¯¼å…¥éªŒæ”¶ç”¨æ ·å“å•†å“ã€‚"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2X-SLT-L",
+          "title": "Slate Sample Shirt L",
+          "id": "variant_01M8P2K0866ZEZMY5DEDSGGD01",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2K09DCW7153M3H5Y1E93T",
+            "prices": [
+              {
+                "amount": 27.25,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2K09DBQX4XZQW1SS0EXGX"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2X-SLT-M",
+          "title": "Slate Sample Shirt M",
+          "id": "variant_01M8P2K086Y8D8GZ00F8S1R1P1",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2K09DTHTQTH295Z3467NT",
+            "prices": [
+              {
+                "amount": 27.25,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2K09D63NQVWCBQJK66TN4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8P2K03NA698N0NT4G4A01TM",
+      "handle": "maikede-b2x-ember-coat",
+      "title": "Ember Sample Coat",
+      "status": "published",
+      "metadata": {
+        "title_en": "Ember Sample Coat",
+        "title_zh": "ä½™çƒ¬æ ·å“å¤–å¥—",
+        "description_en": "Sample product for the Excel import acceptance.",
+        "description_zh": "Excel å¯¼å…¥éªŒæ”¶ç”¨æ ·å“å•†å“ã€‚"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2X-EMB-M",
+          "title": "Ember Sample Coat M",
+          "id": "variant_01M8P2K085A47VGZNRFSZ79DMG",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2K09DJBJGXV4ZTJFPV38F",
+            "prices": [
+              {
+                "amount": 41,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2K09D06HBC4ZKDJXV0FBP"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2X-EMB-L",
+          "title": "Ember Sample Coat L",
+          "id": "variant_01M8P2K085ZX9ABTHRHMCV2TWJ",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P2K09DG0XDKNF5ATKTQHHM",
+            "prices": [
+              {
+                "amount": 41,
+                "currency_code": "usd\r",
+                "id": "price_01M8P2K09DDT8D26XC2WAVVV54"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8P37B0VAY28CWRQB62KH400",
+      "handle": "maikede-b2xe-orbit-overshirt",
+      "title": "Orbit Overshirt",
+      "status": "published",
+      "metadata": {
+        "title_en": "Orbit Overshirt",
+        "title_zh": "轨道样品衬衫",
+        "description_en": "Cotton sample overshirt.",
+        "description_zh": "棉质样品衬衫。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2XE-ORB-M",
+          "title": "Orbit Overshirt M",
+          "id": "variant_01M8P37B4MENV6801JQTDTK0M2",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P37B5QJW6E9Q8DMRAKXHFT",
+            "prices": [
+              {
+                "amount": 24,
+                "currency_code": "usd\r",
+                "id": "price_01M8P37B5QVDW1TBA2SW6CVW88"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2XE-ORB-L",
+          "title": "Orbit Overshirt L",
+          "id": "variant_01M8P37B4MX8Q1P8F7P9RJ8EX7",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P37B5QEV3V8FWE8D271NB7",
+            "prices": [
+              {
+                "amount": 24,
+                "currency_code": "usd\r",
+                "id": "price_01M8P37B5QR5EA5ZFCTSY88XM5"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8P37B0VC267NZEBZFPHQP54",
+      "handle": "maikede-b2xe-drift-jacket",
+      "title": "Drift Field Jacket",
+      "status": "published",
+      "metadata": {
+        "title_en": "Drift Field Jacket",
+        "title_zh": "漂移野外夹克",
+        "description_en": "Lightweight sample trail jacket.",
+        "description_zh": "轻量样品越野外套。",
+        "certification_type": "OEKO-TEX",
+        "certification_number": "B2-SAMPLE-0001"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2XE-DRF-M",
+          "title": "Drift Field Jacket M",
+          "id": "variant_01M8P37B4M0ZM1AWQX088NATVZ",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P37B5Q04HSBJNX22FMFDDH",
+            "prices": [
+              {
+                "amount": 34.5,
+                "currency_code": "usd\r",
+                "id": "price_01M8P37B5QJ5GQV4KX5HMV0QRV"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2XE-DRF-L",
+          "title": "Drift Field Jacket L",
+          "id": "variant_01M8P37B4MWSH1M10P435MQT5V",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P37B5Q0WEFND3TFYEC5MQP",
+            "prices": [
+              {
+                "amount": 34.5,
+                "currency_code": "usd\r",
+                "id": "price_01M8P37B5Q8N30JWKM3ZTKNN5W"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

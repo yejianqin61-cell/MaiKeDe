@@ -1,0 +1,157 @@
+{
+  "checkedAt": "2026-11-30T11:29:58.583Z",
+  "requestedHandles": [
+    "maikede-b2xe-drift-jacket",
+    "maikede-b2xe-orbit-overshirt"
+  ],
+  "found": 2,
+  "totalProductsInDb": 16,
+  "regions": [
+    {
+      "id": "reg_01M8KSDECEBNSHH2YM3F1Q2A7D",
+      "name": "Europe",
+      "currency_code": "eur"
+    },
+    {
+      "id": "reg_01M8KTC4N4APYD7PSV4E42PVDY",
+      "name": "United States",
+      "currency_code": "usd"
+    }
+  ],
+  "products": [
+    {
+      "id": "prod_01M8P3FAERFAJ125AXEK2BHD1E",
+      "handle": "maikede-b2xe-orbit-overshirt",
+      "title": "Orbit Overshirt",
+      "status": "published",
+      "metadata": {
+        "title_en": "Orbit Overshirt",
+        "title_zh": "轨道样品衬衫",
+        "description_en": "Cotton sample overshirt.",
+        "description_zh": "棉质样品衬衫。"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2XE-ORB-M",
+          "title": "Orbit Overshirt M",
+          "id": "variant_01M8P3FAH79SXSFNY4ZZ7AKJM2",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P3FAJ92WBWMP4PM5JMC4QX",
+            "prices": [
+              {
+                "amount": 24,
+                "currency_code": "usd",
+                "id": "price_01M8P3FAJ9RXMB2K037B4NM8Y4"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2XE-ORB-L",
+          "title": "Orbit Overshirt L",
+          "id": "variant_01M8P3FAH7P1NTR1JG7ZNYJQVM",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P3FAJ9JNNBD504J2XA2DWW",
+            "prices": [
+              {
+                "amount": 24,
+                "currency_code": "usd",
+                "id": "price_01M8P3FAJ9S6VMHF4YF2NZP8E4"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prod_01M8P3FAERY40NY5B0M020J026",
+      "handle": "maikede-b2xe-drift-jacket",
+      "title": "Drift Field Jacket",
+      "status": "published",
+      "metadata": {
+        "title_en": "Drift Field Jacket",
+        "title_zh": "漂移野外夹克",
+        "description_en": "Lightweight sample trail jacket.",
+        "description_zh": "轻量样品越野外套。",
+        "certification_type": "OEKO-TEX",
+        "certification_number": "B2-SAMPLE-0001"
+      },
+      "categories": [
+        {
+          "id": "pcat_01M8N8BQ4HHNS4RTMFBZYNC0JT",
+          "name": "Jackets",
+          "parent_category_id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP"
+        },
+        {
+          "id": "pcat_01M8N8BQ1M1XGRSC5D03D368VP",
+          "name": "Workwear",
+          "parent_category_id": null
+        }
+      ],
+      "variants": [
+        {
+          "sku": "MKD-B2XE-DRF-M",
+          "title": "Drift Field Jacket M",
+          "id": "variant_01M8P3FAH7X9RV0AC2W5K01XNW",
+          "options": [
+            {
+              "value": "M"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P3FAJ9EFRGJ4DZPY4QT6T4",
+            "prices": [
+              {
+                "amount": 34.5,
+                "currency_code": "usd",
+                "id": "price_01M8P3FAJ9AMZYSP8AJ4FH2CV8"
+              }
+            ]
+          }
+        },
+        {
+          "sku": "MKD-B2XE-DRF-L",
+          "title": "Drift Field Jacket L",
+          "id": "variant_01M8P3FAH7ZHPBSXYRMMGRE7EW",
+          "options": [
+            {
+              "value": "L"
+            }
+          ],
+          "price_set": {
+            "id": "pset_01M8P3FAJ94F5TG96ZVAT65BY4",
+            "prices": [
+              {
+                "amount": 34.5,
+                "currency_code": "usd",
+                "id": "price_01M8P3FAJ95Z0BG6BXJ6VGTYYD"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
