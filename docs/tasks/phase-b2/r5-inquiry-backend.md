@@ -29,6 +29,10 @@
 
 数据库直查：本轮询价行 `status=quoted`、`quantity=12`、`quote_amount=12000`、`quote_currency=USD`、`quote_note=R5 sample quote`，凭据摘要长度 64；定向删除该虚构询价后剩余 0 行。为 API 验证建立的 3 个本地开发管理员账号已软删除，活动行 0；其口令为运行时随机值，未写入仓库或证据。
 
+## 复验（2026-12-01，端口 9100）
+
+对已提交的 `02d7aa1`，在常驻开发后端（9100，同一开发库）用同一脚本重跑：`R5_BASE=http://127.0.0.1:9100 node ../../../docs/tasks/phase-b2/evidence/b2r5/check-inquiry.mjs`，退出 0，**13/13**；原始输出见 `evidence/b2r5/api-check-9100-recheck.txt`。本轮新建询价 `01M8PS0P2ZMQC4BPYEP0PX7EWW`（quoted）已按虚构邮箱定向删除，`inquiry` 表回到 0 行。同一次检查里 README 的 `dev-admin@maikede.local` 登录返回 **200**（签发 token），说明 `922dab1` 的重建在当前库生效；02:03 Phase A 验收运行时观察到的 401 与之不一致，按时间先后如实记录，不作因果判断。
+
 ## 待验收
 
 前台表单、后台询价列表和报价操作页面尚未接入；目前只能通过 API 完成流程。此轮未验证邮件通知、长期并发、报价币种和区域匹配、生产环境配置。

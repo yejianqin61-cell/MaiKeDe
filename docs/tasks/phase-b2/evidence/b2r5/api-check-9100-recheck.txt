@@ -1,0 +1,28 @@
+R-5 backend recheck — 2026-12-01, HEAD 02d7aa1, dev backend http://127.0.0.1:9100 (same local dev DB)
+
+Command (from maikede-backend/apps/backend):
+  R5_BASE=http://127.0.0.1:9100 node ../../../docs/tasks/phase-b2/evidence/b2r5/check-inquiry.mjs
+  exit code 0
+
+Output:
+PASS admin login: HTTP 200
+PASS anonymous admin list denied: HTTP 401
+PASS published fixture exists: prod_01M8KSDF0627PEEDMNTA4MCQBH
+PASS publishable key exists: HTTP 200, count 1
+PASS invalid quantity rejected: HTTP 400
+PASS store creates inquiry: HTTP 201, id 01M8PS0P2ZMQC4BPYEP0PX7EWW
+PASS missing inquiry key denied: HTTP 404
+PASS wrong inquiry key denied: HTTP 404
+PASS admin lists inquiry: HTTP 200
+PASS list omits secret hash: hash hidden
+PASS admin quotes: HTTP 200, status quoted
+PASS owner reads quote: HTTP 200, amount 12000
+PASS owner response omits hash: hash hidden
+RESULT 13/13
+
+Cleanup (direct DB, by fictional email r5@example.invalid):
+deleted 1 [{"id":"01M8PS0P2ZMQC4BPYEP0PX7EWW","status":"quoted","quote_amount":12000}]
+inquiry rows left 0
+
+Side check — README dev admin credential on the same server:
+dev-admin login HTTP 200 (token issued)
