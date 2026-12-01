@@ -10,6 +10,47 @@ type QueryGraph = {
   }) => Promise<{ data: Array<Record<string, any>> }>
 }
 
+// A review's product and customer are link relations (src/links), not columns
+// on the review row. Filtering on `product_id` fails outright, so the product
+// filter is applied to the related id, and empty results are a normal answer.
+export function reviewsOfProduct(
+  req: MedusaRequest,
+  productId: string,
+  fields: string[]
+): Promise<{ data: Array<Record<string, any>> }> {
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as QueryGraph
+  return query.graph({
+    entity: "review",
+    fields,
+    filters: { product: { id: productId }, status: PUBLIC_STATUSES },
+  })
+}
+
+export function questionsOfProduct(
+  req: MedusaRequest,
+  productId: string
+): Promise<{ data: Array<Record<string, any>> }> {
+  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as QueryGraph
+  return query.graph({
+    entity: "product_question",
+    fields: ["id", "question", "answer", "answered_at", "created_at", "product.id", "asker_id"],
+    filters: { product: { id: productId }, status: PUBLIC_STATUSES },
+  })
+}
+
+export const REVIEW_PUBLIC_FIELDS = [
+  "id",
+  "rating",
+  "title",
+  "content",
+  "flagged",
+  "status",
+  "images",
+  "created_at",
+  "product.id",
+  "customer.id",
+]
+
 export const REVIEW_LIST_DEFAULT_LIMIT = 10
 export const REVIEW_LIST_MAX_LIMIT = 50
 
@@ -24,7 +65,7 @@ export function toPublicReview(review: Record<string, any>) {
   )
   return {
     id: review.id,
-    product_id: review.product_id ?? review.product?.id ?? null,
+    product_id: review.product?.id ?? review.product_id ?? null,
     rating: review.rating,
     title: review.title,
     content: review.content,
@@ -48,28 +89,13 @@ export function parseListQuery(req: MedusaRequest) {
   return { limit, offset }
 }
 
-/** Reviews of one product that are public, with their author link for the name. */
+/** Reviews of one product that are public, newest first, with an average. */
 export async function listPublicReviews(
   req: MedusaRequest,
   productId: string,
   { limit, offset }: { limit: number; offset: number }
 ) {
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as QueryGraph
-  const { data } = await query.graph({
-    entity: "review",
-    fields: [
-      "id",
-      "rating",
-      "title",
-      "content",
-      "flagged",
-      "status",
-      "images",
-      "created_at",
-      "product_id",
-    ],
-    filters: { product_id: productId, status: PUBLIC_STATUSES },
-  })
+  const { data } = await reviewsOfProduct(req, productId, REVIEW_PUBLIC_FIELDS)
   const sorted = [...data].sort(
     (a, b) => new Date(b.created_at ?? 0).getTime() - new Date(a.created_at ?? 0).getTime()
   )
@@ -90,13 +116,14 @@ export async function listPublicReviews(
 
 /** Public Q&A shape: the asker is never named, only whether they had bought. */
 export function toPublicQuestion(question: Record<string, any>, purchasedProductIds: Set<string>) {
+  const productId = question.product?.id ?? question.product_id ?? null
   return {
     id: question.id,
-    product_id: question.product_id ?? question.product?.id ?? null,
+    product_id: productId,
     question: question.question,
     answer: question.answer ?? null,
     answered_at: question.answered_at ?? null,
-    verified_purchase: Boolean(question.asker_id) && purchasedProductIds.has(question.product_id ?? question.product?.id),
+    verified_purchase: Boolean(question.asker_id) && productId !== null && purchasedProductIds.has(productId),
     created_at: question.created_at,
   }
 }

@@ -1,15 +1,27 @@
 {
-  "_note": "R-4 合同（待后端设计落地后填写）。路径为空表示未测；填写后把 R4_MODE=frozen 指向此文件。候选路径一律留空，避免对不存在的接口发请求。",
+  "_note": "R-4 contract filled in from the implemented routes (c51 series, backend c98354b + fixes). See r4-backend-contract.md.",
   "product_id": "",
   "other_product_id": "",
   "rating": 5,
-  "create": { "path": "", "method": "POST", "body": {} },
-  "read": { "path": "", "method": "GET" },
-  "images": { "path": "", "field": "file", "body": {} },
-  "question": { "path": "", "method": "POST", "body": {}, "read": { "path": "", "method": "GET" } },
+  "create": { "path": "/store/products/{product_id}/reviews", "method": "POST", "body": { "product_id": "{product_id}", "rating": 5, "title": "Title", "content": "Text", "images": [] } },
+  "read": { "path": "/store/products/{product_id}/reviews", "method": "GET" },
+  "images": { "path": "/store/products/{product_id}/reviews/images", "field": "data_url", "body": { "review_id": "{review_id}", "image_ids": [], "image_token": "{token}" } },
+  "question": { "path": "/store/questions", "method": "POST", "body": { "product_id": "{product_id}", "question": "Question text (5+ chars)" }, "read": { "path": "/store/questions?product_id={product_id}", "method": "GET" } },
+  "auth": {
+    "review_author": "session/bearer customer only; middleware authenticate('customer',['session','bearer']) + requireOwnCustomer",
+    "forged_header": "x-customer-id different from the signed-in customer -> 401",
+    "rejected_body_keys": ["customer_id", "order_id", "status", "asker_id"],
+    "images": "only data:image/(jpeg|png|webp);base64 with matching magic bytes, <=5 MiB, max 3"
+  },
+  "flags": { "poor_review": "rating <= 2 sets flagged + flag_reason; flagged reviews stay publicly readable" },
+  "statuses": { "public": ["published", "flagged"] },
+  "probe_script": "docs/tasks/phase-b2/evidence/b2r4/r4-backend-probe.mjs",
   "env_probe": [
+    { "label": "R-4 review list (real)", "path": "/store/products/{product_id}/reviews", "method": "GET" },
+    { "label": "R-4 review create (real)", "path": "/store/products/{product_id}/reviews", "method": "POST" },
+    { "label": "R-4 question list (real)", "path": "/store/questions?product_id=x", "method": "GET" },
+    { "label": "R-4 question create (real)", "path": "/store/questions", "method": "POST" },
     { "label": "R-5 询价已实现路由（真实）", "path": "/store/inquiries", "method": "POST" },
-    { "label": "R-5 商家询价列表（真实）", "path": "/admin/inquiries", "method": "GET" },
     { "label": "Medusa 商品列表（真实）", "path": "/store/products", "method": "GET" }
   ]
 }

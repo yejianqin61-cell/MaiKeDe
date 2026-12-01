@@ -14,6 +14,8 @@ type QueryGraph = {
 // short-lived download links. The token proves the caller was served this
 // review with exactly these image ids by the public list; once the review
 // stops being public or its images change, no new links can be minted.
+// `product` is a link relation, so the route compares the related id rather
+// than filtering the module by a column that does not exist.
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const body = (req.body ?? {}) as { review_id?: unknown; image_ids?: unknown; image_token?: unknown }
   const imageIds = body.image_ids
@@ -25,7 +27,11 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
   ) {
     throw new MedusaError(MedusaError.Types.INVALID_DATA, "image_ids must be a non-empty array of strings")
   }
-  if (typeof body.review_id !== "string" || typeof body.image_token !== "string" || !verifyImageToken(body.review_id, imageIds as string[], body.image_token)) {
+  if (
+    typeof body.review_id !== "string" ||
+    typeof body.image_token !== "string" ||
+    !verifyImageToken(body.review_id, imageIds as string[], body.image_token)
+  ) {
     throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Invalid or expired image token")
   }
 
@@ -36,7 +42,8 @@ export async function POST(req: MedusaRequest, res: MedusaResponse) {
     filters: { id: body.review_id },
   })
   const review = reviews[0]
-  if (!review || review.product?.id !== req.params.id || !["published", "flagged"].includes(review.status)) {
+  const productId = review?.product?.id ?? null
+  if (!review || productId !== req.params.id || !["published", "flagged"].includes(review.status)) {
     throw new MedusaError(MedusaError.Types.NOT_FOUND, "Review not found")
   }
   const stored: string[] = Array.isArray(review.images) ? review.images : []

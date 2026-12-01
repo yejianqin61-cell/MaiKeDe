@@ -1,22 +1,14 @@
 import { MedusaError } from "@medusajs/framework/utils"
 import type { MedusaRequest, MedusaResponse } from "@medusajs/framework/http"
-import { ContainerRegistrationKeys } from "@medusajs/framework/utils"
 import { validateQuestionBody } from "../../../lib/review-input"
-import { createRateLimiter, PUBLIC_STATUSES } from "../../../lib/review-public"
+import { createRateLimiter } from "../../../lib/review-public"
 import { createQuestionWorkflow } from "../../../workflows/question"
-import { toPublicQuestion } from "../../../lib/review-store"
+import { questionsOfProduct, toPublicQuestion } from "../../../lib/review-store"
 
 export async function GET(req: MedusaRequest, res: MedusaResponse) {
   const productId = String(req.query.product_id ?? "")
   if (!productId) throw new MedusaError(MedusaError.Types.INVALID_DATA, "product_id is required")
-  const query = req.scope.resolve(ContainerRegistrationKeys.QUERY) as {
-    graph: (input: { entity: string; fields: string[]; filters: Record<string, unknown> }) => Promise<{ data: Record<string, any>[] }>
-  }
-  const { data } = await query.graph({
-    entity: "product_question",
-    fields: ["id", "question", "answer", "answered_at", "created_at", "product_id", "asker_id"],
-    filters: { product_id: productId, status: PUBLIC_STATUSES },
-  })
+  const { data } = await questionsOfProduct(req, productId)
   res.json({ questions: data.map((row) => toPublicQuestion(row, new Set<string>())) })
 }
 
