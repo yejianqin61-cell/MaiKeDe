@@ -36,9 +36,9 @@ export function verifyImageToken(
   if (!signature || !Number.isFinite(expiresAt) || expiresAt < now) {
     return false
   }
-  const expected = signImageIds(reviewId, imageIds, expiresAt)
+  const expected = signImageIds(reviewId, imageIds, expiresAt).split(".")[1]
   const a = Buffer.from(expected)
-  const b = Buffer.from(token)
+  const b = Buffer.from(signature)
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
