@@ -1,0 +1,54 @@
+{
+  "_note": "Scaffold from R4_MODE=discover. Fill create/read/images/question from docs/tasks/phase-b2/r4-reviews-acceptance-plan.md before R4_MODE=frozen. Values in {{braces}} are substituted from env.",
+  "discoveredAt": "2026-12-01T09:26:27.087Z",
+  "routerListSource": null,
+  "routerListProbe": [
+    {
+      "path": "/admin/fulfillment-sets",
+      "status": 401
+    },
+    {
+      "path": "/admin/stock-locations",
+      "status": 401
+    },
+    {
+      "path": "/admin/modules",
+      "status": 401
+    },
+    {
+      "path": "/admin/registrations",
+      "status": 401
+    }
+  ],
+  "keyProbe": {
+    "status": 400,
+    "type": "not_allowed"
+  },
+  "candidates": [],
+  "product_id": "",
+  "other_product_id": "",
+  "rating": 5,
+  "create": {
+    "path": "",
+    "method": "POST",
+    "body": {}
+  },
+  "read": {
+    "path": "",
+    "method": "GET"
+  },
+  "images": {
+    "path": "",
+    "field": "file",
+    "body": {}
+  },
+  "question": {
+    "path": "",
+    "method": "POST",
+    "body": {},
+    "read": {
+      "path": "",
+      "method": "GET"
+    }
+  }
+}
