@@ -60,7 +60,11 @@ const checkPurchaseStep = createStep(
     const [customer, product, reviews] = await Promise.all([
       query.graph({ entity: "customer", fields: ["id"], filters: { id: input.customer_id } }),
       query.graph({ entity: "product", fields: ["id"], filters: { id: input.product_id } }),
-      query.graph({ entity: "review", fields: ["id"], filters: { customer_id: input.customer_id, product_id: input.product_id } }),
+      query.graph({
+        entity: "review",
+        fields: ["id"],
+        filters: { customer: { id: input.customer_id }, product: { id: input.product_id } },
+      }),
     ])
     if (!customer.data[0]) throw new MedusaError(MedusaError.Types.UNAUTHORIZED, "Customer account not found")
     if (!product.data[0]) throw new MedusaError(MedusaError.Types.NOT_FOUND, "Product not found")
