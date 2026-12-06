@@ -5,11 +5,9 @@ import type SiteOpsModuleService from "../../../../modules/site-ops/service"
 export async function POST(req: MedusaRequest, res: MedusaResponse) {
   const service = req.scope.resolve<SiteOpsModuleService>(SITE_OPS_MODULE)
   const id = req.params.id
-  const body = req.body as Record<string, unknown>
-  const item = await service.updateSiteOpItems({
-    id,
-    ...(body as never),
-  })
+  const body = (req.body || {}) as Record<string, unknown>
+  const updateData = Object.assign({ id }, body)
+  const item = await service.updateSiteOpItems(updateData as never)
   res.json({ site_op: item })
 }
 
