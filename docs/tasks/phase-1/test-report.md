@@ -20,7 +20,11 @@
 | `maikede-backend` | `npx tsc --noEmit -p apps/backend/tsconfig.json` | **PASS** (exit code `0`) | 0 |
 | `maikede-storefront` | `npx tsc --noEmit` | **PASS** (exit code `0`) | 0 |
 
-## 3. E2E Suite Inspection (`maikede-e2e`)
+## 3. Production Builds
+
+- **Status**: **PASS** (both `maikede-backend` and `maikede-storefront` production builds passed on commit `5731487`).
+
+## 4. E2E Suite Inspection & Regression Results (`maikede-e2e`)
 
 `maikede-e2e` is a standalone Playwright (`@playwright/test` 1.65.1) project targeting Chromium (`workers: 1`, `fullyParallel: false`).
 
@@ -35,14 +39,29 @@
 
 Support utilities live in `tests/support/env.ts`.
 
-### Environment Needed to Run E2E
+### E2E Regression Execution (2026-12-06)
 
-1. **PostgreSQL (and Redis per `.env.template`)**: Running database configured via `DATABASE_URL` in `maikede-backend/apps/backend/.env`, with `npx medusa db:migrate` executed (applies core migrations and idempotent `src/migration-scripts/` seeds for regions, sales channel, publishable API key, shipping options, `maikede-test-product`, and `maikede-catalog-sample`).
-2. **Running Backend & Admin**: `maikede-backend/apps/backend` (`npm run dev` or production start) listening on `http://localhost:9100` (Admin at `/app`; override with `E2E_BACKEND_URL` / `E2E_ADMIN_URL`).
-3. **Running Storefront**: `maikede-storefront` listening on `http://localhost:8000` (override with `E2E_STORE_URL` / `PLAYWRIGHT_BASE_URL`), configured with `NEXT_PUBLIC_MEDUSA_BACKEND_URL` and `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY`.
-4. **Credentials & Config**:
-   - `E2E_ADMIN_EMAIL` (defaults to `e2e-admin@maikede.local`) and `E2E_ADMIN_PASSWORD` (required env var with no default; needed by `checkout-admin.spec.ts`).
-   - `E2E_PUBLISHABLE_KEY` env var or `NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` in `maikede-storefront/.env.local` (needed by `catalog-b1.spec.ts` Store API checks).
-5. **Playwright Runtime**: `npm install` and Chromium browser binaries installed in `maikede-e2e`.
+- **Environment**: Medusa backend running at `http://localhost:9100`, Next.js storefront running at `http://localhost:8000`, Playwright Chromium installed (`npx playwright install chromium`).
+- **Command**: `E2E_ADMIN_EMAIL=e2e-admin@maikede.local E2E_ADMIN_PASSWORD=e2e-admin-pass npx playwright test` (in `maikede-e2e`)
+- **Result**: **FAIL** (exit code `1`)
+- **Summary**: `4 passed`, `4 failed`, `1 did not run` (9 tests total; duration `1.7m`).
 
-**Current VM Status**: Not executed in this baseline pass because PostgreSQL (ports 5432/55435), backend (`9100`), and storefront (`8000`) are not running, `apps/backend/.env` and `maikede-storefront/.env.local` are not provisioned, and `maikede-e2e/node_modules` is not installed.
+#### Per-Test Results
+
+| # | Spec | Test Case | Status | Duration | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `tests/catalog-b1.spec.ts:100:3` | `用例 1：Store API 里 Workwear/Jackets 父子关系可查，样品归属子类目` | **PASS** | `157ms` | Verified `Workwear` > `Jackets` and `maikede-catalog-sample` category link via Store API. |
+| 2 | `tests/catalog-b1.spec.ts:128:3` | `用例 1b：Store API 里样品只有 MKD-CAT-M / MKD-CAT-L 两个规格` | **PASS** | `58ms` | Verified only `MKD-CAT-M` and `MKD-CAT-L` variants exist. |
+| 3 | `tests/catalog-b1.spec.ts:153:3` | `用例 2+3：详情页 en/zh 描述逐字一致，M 与 L 分别加购且规格正确` | **FAIL** | `22.2s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 187). |
+| 4 | `tests/catalog-b1.spec.ts:232:3` | `用例 2b：切到中文后描述变成「轻量样品外套。」，标题不变` | **PASS** | `5.5s` | Verified ZH description switching and unchanged product title. |
+| 5 | `tests/checkout-admin.spec.ts:68:1` | `主链路：加购 → 结算 → Manual Payment 下单成功 → Admin 订单详情可见` | **FAIL** | `21.2s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 79). |
+| 6 | `tests/checkout-admin.spec.ts:163:1` | `补缺验证：/dk 欧洲区详情页显示 EUR 价格且加购按钮可用` | **DID NOT RUN** | — | Skipped because `checkout-admin.spec.ts` runs in `serial` mode and test #5 failed. |
+| 7 | `tests/home-i18n.spec.ts:23:3` | `英文首页展示测试商品；切到中文后 UI 文案变中文；切回英文恢复` | **PASS** | `4.2s` | Verified EN/ZH homepage switching and test product rendering. |
+| 8 | `tests/home-i18n.spec.ts:48:3` | `详情页中英切换：说明文案随语言变化，商品标题不变` | **FAIL** | `21.1s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 60). |
+| 9 | `tests/order-regression.spec.ts:21:1` | `Phase A 回归：样品加购 → 结算 → Manual Payment 下单成功（不含 Admin 核对）` | **FAIL** | `21.3s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 33). |
+
+#### Failure Observation
+
+- All 4 failures failed on the exact same assertion: `expect(locator).toBeEnabled()` for `getByTestId('add-product-button')` timed out after `20000ms` because the button rendered as `disabled` with text `Out of stock`.
+- Read-only Store API inspection (`/store/products?handle=...&region_id=<us_region_id>&fields=*variants.inventory_quantity`) showed that both `maikede-test-product` (`MKD-TEST-001`) and `maikede-catalog-sample` (`MKD-CAT-M`, `MKD-CAT-L`) currently have `manage_inventory: true`, `allow_backorder: false`, and `inventory_quantity: null` (no available stock returned for the US sales channel/stock location in the active database).
+
