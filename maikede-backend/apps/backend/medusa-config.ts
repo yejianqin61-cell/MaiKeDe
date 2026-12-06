@@ -14,6 +14,7 @@ module.exports = defineConfig({
     }
   },
   modules: [
+    { resolve: './src/modules/site-ops' },
     { resolve: './src/modules/inquiry' },
     // R-4 reviews and Q&A (docs/tasks/phase-b2/r4-reviews-backend.md).
     { resolve: './src/modules/review' },
