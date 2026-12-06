@@ -53,7 +53,7 @@ export default async function us_region_store_api({ container }: { container: Me
     filters: { name: "Europe" },
   })
   const serviceZone = serviceZones[0]
-  const hasUsZone = serviceZone?.geo_zones.some((zone) => zone.country_code === COUNTRY_CODE)
+  const hasUsZone = serviceZone?.geo_zones.some((zone: any) => zone.country_code === COUNTRY_CODE)
 
   if (serviceZone && !hasUsZone) {
     await updateServiceZonesWorkflow(container).run({
@@ -79,7 +79,7 @@ export default async function us_region_store_api({ container }: { container: Me
     fields: ["id", "location_levels.location_id"],
   })
   const uncovered = inventoryItems.filter(
-    (item) => !item.location_levels.some((level) => level.location_id === stockLocation.id)
+    (item) => !item.location_levels.some((level: any) => level.location_id === stockLocation.id)
   )
 
   if (uncovered.length) {

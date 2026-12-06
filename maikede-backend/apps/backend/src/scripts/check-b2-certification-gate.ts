@@ -167,8 +167,8 @@ export default async function check_b2_certification_gate({
   ) => ({
     title: `B2 R6 sample ${suffix}`,
     handle: `${HANDLE_PREFIX}${suffix}`,
-    status: overrides.status ?? "draft",
-    categories: [{ id: sampleChildId }],
+    status: (overrides.status ?? "draft") as any,
+    category_ids: [sampleChildId],
     options: [{ title: "Size", values: ["M", "L"] }],
     variants: ["M", "L"].map((size) => ({
       title: `B2 R6 sample ${suffix} ${size}`,
@@ -208,7 +208,7 @@ export default async function check_b2_certification_gate({
 
   const setStatus = async (id: string | undefined, status: string) =>
     updateProductsWorkflow(container).run({
-      input: { products: [{ id, status }] },
+      input: { products: [{ id, status: status as any }] },
     })
 
   const expectBlocked = async (
