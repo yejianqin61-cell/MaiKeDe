@@ -1,6 +1,7 @@
 # Phase 2 Test & Verification Report
 
-- **Commit under test**: `59a000f` (`feat(storefront): integrate R-4 reviews and Q&A on product detail page`)
+- **Commit under test**: `54269c6` (`fix(site-ops): remove duplicate nested %5Bid%5D directory`, following `6382472` R-4 link cardinality fix and `3d8fe58` R-14 site-ops)
+- **Previous baseline tested**: `59a000f` (`feat(storefront): integrate R-4 reviews and Q&A on product detail page`)
 - **Date**: 2026-12-06
 - **Environment**:
   - Storefront: `http://localhost:8000` (Next.js production build)
@@ -9,7 +10,7 @@
 
 ## 1. Existing E2E Regression Suite (`maikede-e2e`)
 
-Executed prior to adding the R-4 spec to confirm zero regressions across Phase A & Phase B1 flows after integrating R-4 into the storefront.
+Executed at `59a000f` prior to adding the R-4 spec to confirm zero regressions across Phase A & Phase B1 flows after integrating R-4 into the storefront.
 
 - **Command**: `E2E_ADMIN_EMAIL=e2e-admin@maikede.local E2E_ADMIN_PASSWORD=e2e-admin-pass npx playwright test` (in `maikede-e2e`)
 - **Result**: **PASS** (exit code `0`)
@@ -29,61 +30,40 @@ Executed prior to adding the R-4 spec to confirm zero regressions across Phase A
 
 ## 2. R-4 Reviews & Q&A Verification (`tests/r4-reviews-qa.spec.ts`)
 
-Added `maikede-e2e/tests/r4-reviews-qa.spec.ts` covering R-4 Store API endpoints and storefront rendering on `http://localhost:8000/us/products/maikede-catalog-sample`.
+### Re-run After Link Cardinality Fix (`6382472`)
+
+Re-executed `maikede-e2e/tests/r4-reviews-qa.spec.ts` after `6382472` (`fix(r4): set isList true on review and question links`) and backend restart on `:9100`.
 
 - **Command**: `npx playwright test tests/r4-reviews-qa.spec.ts` (in `maikede-e2e`)
-- **Result**: **FAIL** (exit code `1` — `1 passed`, `1 failed`; duration `5.1s`)
-- **R-4 Sign-off Status**: **BLOCKED / NOT SIGNED OFF** due to backend module link cardinality defect discovered during multi-question testing.
-
-### Per-Test Breakdown
+- **Result**: **PASS** (exit code `0` — `2 passed`, `0 failed`; duration `4.4s`)
+- **R-4 Status**: **PASS** for Store Q&A multi-question creation/persistence, public reviews/Q&A endpoints, and unauthenticated review rejection.
 
 | # | Test Case | Status | Duration | Observations |
 | --- | --- | --- | --- | --- |
-| 1 | `API: GET /store/products/:id/reviews, POST /store/questions, GET /store/questions?product_id=:id` | **PASS** | `439ms` | Verified `prod_01M959MN19BXXHY3PH89ZJVTVG`: publishable key enforcement (`400` when missing), `GET /reviews` (`200`, `average_rating: null`, `count: 0`, `flagged_count: 0`, no PII), unauth `POST /reviews` (`401`), forged `asker_id` rejected (`400`), 1st `POST /store/questions` (`201`, `pque_01M95B3SDXKQ0M28QKCD7HX6JM`, `status: "published"`), and `GET /store/questions?product_id=:id` (`200`, returned question without `asker_id`/`email`). |
-| 2 | `UI: Product detail page renders Reviews & Q&A and allows submitting a question` | **FAIL** | `3.1s` | Storefront rendered `[data-testid="product-reviews-qa-section"]`, Reviews form, Q&A form, and persisted question `pque_01M95B3SDXKQ0M28QKCD7HX6JM`; unauthenticated review submission returned `401` and rendered `[data-testid="review-error"]` (`Unauthorized`). **Failed** when submitting a 2nd question via UI (`POST /store/questions`): backend returned HTTP **`400`** (`Cannot create multiple links between 'review' and 'product'`). |
+| 1 | `API: GET /store/products/:id/reviews, POST /store/questions, GET /store/questions?product_id=:id` | **PASS** | `376ms` | Verified `prod_01M959MN19BXXHY3PH89ZJVTVG`: publishable key enforcement (`400` when missing), `GET /reviews` (`200`, no PII), unauth `POST /reviews` (`401`), forged `asker_id` rejected (`400`), `POST /store/questions` (`201`, `pque_01M95BN4QW0FS22M2BJERY0DT8`, `status: "published"`), and `GET /store/questions?product_id=:id` (`200`, returned question without `asker_id`/`email`). |
+| 2 | `UI: Product detail page renders Reviews & Q&A and allows submitting a question` | **PASS** | `3.1s` | Verified `[data-testid="product-reviews-qa-section"]`, Reviews & Q&A forms, `401` `[data-testid="review-error"]` on guest review submit, **multi-question creation** via UI (`POST /store/questions` returned `201`), `[data-testid="question-success"]`, and reload persistence for `E2E UI Question 1796550073073: What fabric weight is used?`. |
 
-### Defect Details
+### Previous Failure History (Resolved in `6382472`)
 
-- **Error**: `HTTP 400` — `Cannot create multiple links between 'review' and 'product'` on the 2nd `POST /store/questions` for `prod_01M959MN19BXXHY3PH89ZJVTVG`.
-- **Root Cause (Read-Only Inspection)**:
-  - `maikede-backend/apps/backend/src/links/product-question-product.ts` defines:
-    ```ts
-    export default defineLink(
-      { linkable: ReviewModule.linkable.productQuestion, field: "product_id" },
-      ProductModule.linkable.product
-    )
-    ```
-    without `isList: true` on `ReviewModule.linkable.productQuestion`. Medusa 2 defaults `isList` to `false` (1:1 relation), so only a single question can ever be linked to a given product.
-  - The same missing `isList: true` pattern is present in:
-    - `maikede-backend/apps/backend/src/links/review-product.ts` (limits each product to 1 review)
-    - `maikede-backend/apps/backend/src/links/review-customer.ts` (limits each customer to 1 review total across all products)
-- **Required Fix (Backend)**: Add `isList: true` to the `review` / `productQuestion` side of these `defineLink` definitions and sync/migrate as needed, then restart the backend and re-run `npx playwright test tests/r4-reviews-qa.spec.ts`.
+- On `59a000f`, test #2 failed with `HTTP 400` (`Cannot create multiple links between 'review' and 'product'`) on the 2nd question because `defineLink` lacked `isList: true`. Resolved in `6382472` across `product-question-product.ts`, `review-product.ts`, and `review-customer.ts`.
 
-### Direct Store API Probe Output (for Reference)
+## 3. R-14 Site Operations Verification (`/admin/site-ops`, `/store/site-ops`, Homepage)
 
-- `GET /store/products/prod_01M959MN19BXXHY3PH89ZJVTVG/reviews` → `200 OK`:
-  ```json
-  {"reviews":[],"count":0,"limit":10,"offset":0,"average_rating":null,"flagged_count":0}
-  ```
-- `GET /store/questions?product_id=prod_01M959MN19BXXHY3PH89ZJVTVG` → `200 OK`:
-  ```json
-  {
-    "questions": [
-      {
-        "id": "pque_01M95B3SDXKQ0M28QKCD7HX6JM",
-        "product_id": "prod_01M959MN19BXXHY3PH89ZJVTVG",
-        "question": "E2E API Question 1796549502369-928: Is the jacket machine washable?",
-        "answer": null,
-        "answered_at": null,
-        "verified_purchase": false,
-        "created_at": "2026-12-06T09:31:42.397Z"
-      }
-    ]
-  }
-  ```
+Verified end-to-end against `http://localhost:9100` and `http://localhost:8000/us` on commit `54269c6`.
 
-## 3. Remaining Unverified R-4 Items
+- **Result**: **PASS**
 
-The following R-4 acceptance scenarios remain untested in this pass (requiring an authenticated customer account with a completed order and the link-cardinality fix above):
+| # | Check | Status | Observations |
+| --- | --- | --- | --- |
+| 1 | Admin authentication (`POST /auth/user/emailpass`) | **PASS** | Authenticated `e2e-admin@maikede.local` (`200 OK`, JWT issued). |
+| 2 | Create active banner (`POST /admin/site-ops`) | **PASS** | Created `sops_01M95BNXWQ9702C2WQSV5MK9BR` (`type: "banner"`, `title_en: "R14 Active Banner 1796550096776"`, `is_active: true`) with `201 Created`. |
+| 3 | Public Store API read (`GET /store/site-ops`) | **PASS** | `200 OK`, `count: 1`, returned `sops_01M95BNXWQ9702C2WQSV5MK9BR`. |
+| 4 | Homepage live rendering (`http://localhost:8000/us`) | **PASS** | Playwright Chromium verified `[data-testid="site-ops-banners"]` and `[data-testid="banner-sops_01M95BNXWQ9702C2WQSV5MK9BR"]` rendered `"R14 Active Banner 1796550096776"`, `"Phase 2 Site-Ops Verification Banner"`, and `"Learn More"`. |
+| 5 | Schedule & active filtering (`end_at` in past & `is_active: false`) | **PASS** | Created expired banner `sops_01M95BNXY8837027MZGZ63JCDS` (`end_at: "2020-01-01T00:00:00.000Z"`, `201`) and inactive banner `sops_01M95BNXYQDS7P5VHQMX940855` (`is_active: false`, `201`). `GET /admin/site-ops` listed all 3 IDs; `GET /store/site-ops` returned only `sops_01M95BNXWQ9702C2WQSV5MK9BR` (excluding both expired and inactive items); `http://localhost:8000/us` did not render expired or inactive titles. |
+| 6 | Test data cleanup (`DELETE /admin/site-ops/:id`) | **PASS** | Deleted all 3 test items (`200 OK`, `deleted: true`); post-cleanup `GET /admin/site-ops` confirmed `count: 0`. |
+
+## 4. Remaining Unverified R-4 Items
+
+The following R-4 acceptance scenarios remain untested in this pass (requiring an authenticated customer account with a completed order):
 - Authenticated verified-buyer review creation (`POST /store/products/:id/reviews` returning `201`) and UI review list rendering + average rating update.
 - Duplicate review rejection, unpurchased-product review rejection, review image validation/upload/readback (`POST /store/products/:id/reviews/images`), and low-rating (`<= 2`) `flagged` / `flagged_count` behavior.
