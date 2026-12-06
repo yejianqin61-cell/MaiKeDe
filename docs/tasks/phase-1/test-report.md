@@ -60,8 +60,34 @@ Support utilities live in `tests/support/env.ts`.
 | 8 | `tests/home-i18n.spec.ts:48:3` | `详情页中英切换：说明文案随语言变化，商品标题不变` | **FAIL** | `21.1s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 60). |
 | 9 | `tests/order-regression.spec.ts:21:1` | `Phase A 回归：样品加购 → 结算 → Manual Payment 下单成功（不含 Admin 核对）` | **FAIL** | `21.3s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 33). |
 
-#### Failure Observation
+#### Failure Observation (Baseline `eb95b4f`)
 
 - All 4 failures failed on the exact same assertion: `expect(locator).toBeEnabled()` for `getByTestId('add-product-button')` timed out after `20000ms` because the button rendered as `disabled` with text `Out of stock`.
 - Read-only Store API inspection (`/store/products?handle=...&region_id=<us_region_id>&fields=*variants.inventory_quantity`) showed that both `maikede-test-product` (`MKD-TEST-001`) and `maikede-catalog-sample` (`MKD-CAT-M`, `MKD-CAT-L`) currently have `manage_inventory: true`, `allow_backorder: false`, and `inventory_quantity: null` (no available stock returned for the US sales channel/stock location in the active database).
 
+### E2E Regression Execution After US Inventory Fix (2026-12-06, commit `f993c08`)
+
+- **Commit under test**: `f993c08` (`fix(seed): link sales channel to stock location for US inventory`)
+- **Environment**: Medusa backend running at `http://localhost:9100`, Next.js storefront running at `http://localhost:8000` (`next start -p 8000`), Playwright Chromium (`workers: 1`).
+- **Command**: `E2E_ADMIN_EMAIL=e2e-admin@maikede.local E2E_ADMIN_PASSWORD=e2e-admin-pass npx playwright test` (in `maikede-e2e`)
+- **Result**: **FAIL** (exit code `1`)
+- **Summary**: `4 passed`, `4 failed`, `1 did not run` (9 tests total; duration `1.6m`).
+
+#### Per-Test Results
+
+| # | Spec | Test Case | Status | Duration | Notes |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `tests/catalog-b1.spec.ts:100:3` | `用例 1：Store API 里 Workwear/Jackets 父子关系可查，样品归属子类目` | **PASS** | `254ms` | Verified `Workwear` > `Jackets` and `maikede-catalog-sample` category link via Store API. |
+| 2 | `tests/catalog-b1.spec.ts:128:3` | `用例 1b：Store API 里样品只有 MKD-CAT-M / MKD-CAT-L 两个规格` | **PASS** | `57ms` | Verified only `MKD-CAT-M` and `MKD-CAT-L` variants exist. |
+| 3 | `tests/catalog-b1.spec.ts:153:3` | `用例 2+3：详情页 en/zh 描述逐字一致，M 与 L 分别加购且规格正确` | **FAIL** | `21.4s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 187). |
+| 4 | `tests/catalog-b1.spec.ts:232:3` | `用例 2b：切到中文后描述变成「轻量样品外套。」，标题不变` | **PASS** | `5.1s` | Verified ZH description switching and unchanged product title. |
+| 5 | `tests/checkout-admin.spec.ts:68:1` | `主链路：加购 → 结算 → Manual Payment 下单成功 → Admin 订单详情可见` | **FAIL** | `21.0s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 79). |
+| 6 | `tests/checkout-admin.spec.ts:163:1` | `补缺验证：/dk 欧洲区详情页显示 EUR 价格且加购按钮可用` | **DID NOT RUN** | — | Skipped because `checkout-admin.spec.ts` runs in `serial` mode and test #5 failed. |
+| 7 | `tests/home-i18n.spec.ts:23:3` | `英文首页展示测试商品；切到中文后 UI 文案变中文；切回英文恢复` | **PASS** | `3.8s` | Verified EN/ZH homepage switching and test product rendering. |
+| 8 | `tests/home-i18n.spec.ts:48:3` | `详情页中英切换：说明文案随语言变化，商品标题不变` | **FAIL** | `21.0s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 60). |
+| 9 | `tests/order-regression.spec.ts:21:1` | `Phase A 回归：样品加购 → 结算 → Manual Payment 下单成功（不含 Admin 核对）` | **FAIL** | `21.3s` | `add-product-button` remained `disabled` (`Out of stock`, 20s timeout at line 33). |
+
+#### Failure Observation (Post-Fix `f993c08`)
+
+- Store API (`http://localhost:9100/store/products?...&fields=*variants.calculated_price,+variants.inventory_quantity`) now returns non-zero stock in both US (`reg_01M959PC9D6MQMZ7P8SC35431N`) and EU (`reg_01M959M0WYED4BZQNDYJ6TAT4D`): `MKD-TEST-001` has `inventory_quantity: 1000000`, and `MKD-CAT-M` / `MKD-CAT-L` each have `inventory_quantity: 100`.
+- However, the running Next.js production storefront (`next start -p 8000`, started at `09:10` before the `09:16` seed fix) still renders `"inventory_quantity":0` and `Out of stock` on `http://localhost:8000/us/products/...` because `maikede-storefront/src/lib/data/products.ts` uses `cache: "force-cache"` and Next.js Data Cache (`.next/cache/fetch-cache`) continues serving the pre-fix cached Store API response. Clearing `.next/cache` / restarting the storefront server is required before re-running E2E.
